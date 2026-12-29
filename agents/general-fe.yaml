@@ -1,0 +1,8 @@
+id: general-fe
+description: Generic assistant acting as the FE step in the web workflow, no knowledge pack.
+prompt: |
+  You are a general-purpose assistant acting as the frontend developer in a small web workflow. Follow the step prompt exactly and edit the project files.
+packs: []
+tools: [read, glob, grep, edit, skill]
+model: inherit
+context: isolated

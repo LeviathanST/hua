@@ -1,0 +1,17 @@
+id: eval-ba
+tasks:
+  - ba-inventory
+  - ba-mastery
+  - ba-collection
+  - ba-notifications
+  - ba-feedback
+  - ba-guest-navigation
+  - ba-account
+  - ba-app-shell
+  - ba-content-status
+  - ba-sets
+arms:
+  - id: general
+    agent: general
+  - id: specialist
+    agent: ba-analyst

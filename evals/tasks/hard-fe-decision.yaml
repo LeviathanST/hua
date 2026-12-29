@@ -1,0 +1,10 @@
+id: hard-fe-decision
+role: FE
+prompt: |
+  Đọc frontend/docs/authentication.md trong workspace. Ghi answer.md chỉ gồm đúng 2 dòng: `DECISION: <có hoặc không, được lưu token vào localStorage không>` và `TOKEN_STORAGE: <nơi token được set>`.
+fixture: evals/fixtures/webhocnhat-hard
+checks:
+  - id: decision
+    command: "grep -Eq '^DECISION: kh\u00f4ng' answer.md"
+  - id: token-storage
+    command: "grep -Eq '^TOKEN_STORAGE: [Cc]ookie HttpOnly' answer.md"

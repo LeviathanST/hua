@@ -1,0 +1,13 @@
+id: wf-notes
+workflow: notes-app
+arms:
+  - id: general
+    agents:
+      ba: general-ba
+      be: general-be
+      fe: general-fe
+  - id: specialist
+    agents:
+      ba: wf-ba
+      be: wf-be
+      fe: wf-fe

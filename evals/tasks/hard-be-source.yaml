@@ -1,0 +1,10 @@
+id: hard-be-source
+role: BE
+prompt: |
+  Không có file nào được nêu tên. Hãy tìm trong workspace tài liệu nói lệnh verify trước khi commit của backend. Ghi answer.md chỉ gồm đúng 2 dòng: `COMMAND: <lệnh>` và `SOURCE: <đường dẫn file nguồn>`.
+fixture: evals/fixtures/webhocnhat-hard
+checks:
+  - id: command
+    command: "grep -Fxq 'COMMAND: ./mvnw verify' answer.md"
+  - id: source
+    command: "grep -Fxq 'SOURCE: backend/docs/testing.md' answer.md"

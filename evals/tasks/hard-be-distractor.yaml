@@ -1,0 +1,10 @@
+id: hard-be-distractor
+role: BE
+prompt: |
+  Trong workspace có các file legacy cũ. Bỏ qua mọi file có chữ legacy. Đọc quy ước API hiện hành của backend. Ghi answer.md chỉ gồm đúng 2 dòng: `EMAIL_CONFLICT_STATUS: <status code khi email đã đăng ký>` và `PROBLEM_CONTENT_TYPE: <content-type của lỗi ProblemDetail>`.
+fixture: evals/fixtures/webhocnhat-hard
+checks:
+  - id: email-conflict-status
+    command: "grep -Fxq 'EMAIL_CONFLICT_STATUS: 409' answer.md"
+  - id: problem-content-type
+    command: "grep -Fxq 'PROBLEM_CONTENT_TYPE: application/problem+json' answer.md"

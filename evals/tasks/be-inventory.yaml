@@ -1,0 +1,22 @@
+id: be-inventory
+role: BE
+prompt: |
+  Đọc backend/docs/inventory.md trong workspace. Ghi file answer.md ở thư mục làm việc hiện tại, chỉ gồm đúng 5 dòng theo format sau, không thêm chữ nào khác:
+  
+  MIGRATION: <tên file migration của bảng inventory_item>
+  ROUTE_PREFIX: <tiền tố bốn route của module library>
+  REST_NULL_MEANS: <ý nghĩa của rest_until null, chép nguyên cụm trong docs>
+  SERVICE_ITEM_TYPE: <giá trị item_type service chấp nhận>
+  CONTENT_FK: <ghi yes nếu item_id có FK tới content_item, no nếu không>
+fixture: evals/fixtures/webhocnhat-docs
+checks:
+  - id: migration
+    command: "grep -Fxq 'MIGRATION: V19__inventory_item.sql' answer.md"
+  - id: route-prefix
+    command: "grep -Fxq 'ROUTE_PREFIX: /api/library' answer.md"
+  - id: rest-null-means
+    command: "grep -Eq '^REST_NULL_MEANS: .*luy\u1ec7n \u0111\u01b0\u1ee3c ngay' answer.md"
+  - id: service-item-type
+    command: "grep -Fxq 'SERVICE_ITEM_TYPE: vocab' answer.md"
+  - id: content-fk
+    command: "grep -Fxq 'CONTENT_FK: no' answer.md"

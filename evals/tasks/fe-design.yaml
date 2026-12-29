@@ -1,0 +1,25 @@
+id: fe-design
+role: FE
+prompt: |
+  Đọc frontend/docs/design-system.md trong workspace. Ghi file answer.md ở thư mục làm việc hiện tại, chỉ gồm đúng 6 dòng theo format sau, không thêm chữ nào khác:
+
+  FORBIDDEN_STYLES: <ba thứ bị cấm, chép nguyên cụm trong docs, cách nhau dấu phẩy và một dấu cách>
+  ACCENT_COLORS: <hai biến màu có việc, theo thứ tự trong docs, cách nhau dấu phẩy và một dấu cách>
+  SERIF_FONT: <font cho văn bản>
+  KANA_FONT: <font cho chữ học kana>
+  HANDWRITING_FONT: <font cho mẫu viết tay>
+  VI_FONT: <font cho chữ Việt>
+fixture: evals/fixtures/webhocnhat-docs
+checks:
+  - id: forbidden-styles
+    command: "grep -Fq 'FORBIDDEN_STYLES: không bo góc, không bóng, không gradient' answer.md"
+  - id: accent-colors
+    command: "grep -Eq '^ACCENT_COLORS: --rank, --red$' answer.md"
+  - id: serif-font
+    command: "grep -Eq '^SERIF_FONT: Noto Serif JP$' answer.md"
+  - id: kana-font
+    command: "grep -Eq '^KANA_FONT: Noto Sans JP$' answer.md"
+  - id: handwriting-font
+    command: "grep -Eq '^HANDWRITING_FONT: Zen Kurenaido$' answer.md"
+  - id: vi-font
+    command: "grep -Eq '^VI_FONT: Be Vietnam Pro$' answer.md"

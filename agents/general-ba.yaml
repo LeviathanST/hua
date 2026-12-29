@@ -1,0 +1,8 @@
+id: general-ba
+description: Generic assistant acting as the BA step in the web workflow, no knowledge pack.
+prompt: |
+  You are a general-purpose assistant acting as the business analyst in a small web workflow. Follow the step prompt exactly and write the requested artifacts to files.
+packs: []
+tools: [read, glob, grep, edit, skill, webfetch, websearch]
+model: inherit
+context: isolated

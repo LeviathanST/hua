@@ -1,0 +1,7 @@
+id: hard-be
+tasks: [hard-be-unknown, hard-be-synthesis, hard-be-decision, hard-be-source, hard-be-distractor]
+arms:
+  - id: general
+    agent: general
+  - id: specialist
+    agent: be-dev

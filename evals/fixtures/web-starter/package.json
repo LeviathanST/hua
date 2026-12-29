@@ -1,0 +1,9 @@
+{
+  "name": "notes-starter",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test ./tests/notes.check.ts",
+    "start": "bun run src/server.ts"
+  }
+}

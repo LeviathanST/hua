@@ -1,0 +1,22 @@
+id: ba-notifications
+role: BA
+prompt: |
+  Đọc docs/features/notifications.md trong workspace. Ghi file answer.md ở thư mục làm việc hiện tại, chỉ gồm đúng 5 dòng theo format sau, không thêm chữ nào khác:
+  
+  DEFAULT_PAGE_SIZE: <số tin mỗi trang mặc định>
+  MAX_PAGE_SIZE: <số tin tối đa mỗi trang>
+  POLL_INTERVAL_MINUTES: <chu kỳ kiểm tra tin mới, tính bằng phút, chỉ ghi số>
+  WELCOME_LINK: <link của thư chào mừng>
+  READ_STATUS: <status code của POST /api/notifications/read>
+fixture: evals/fixtures/webhocnhat-docs
+checks:
+  - id: default-page-size
+    command: "grep -Fxq 'DEFAULT_PAGE_SIZE: 20' answer.md"
+  - id: max-page-size
+    command: "grep -Fxq 'MAX_PAGE_SIZE: 50' answer.md"
+  - id: poll-interval-minutes
+    command: "grep -Fxq 'POLL_INTERVAL_MINUTES: 2' answer.md"
+  - id: welcome-link
+    command: "grep -Fxq 'WELCOME_LINK: /kana' answer.md"
+  - id: read-status
+    command: "grep -Fxq 'READ_STATUS: 204' answer.md"

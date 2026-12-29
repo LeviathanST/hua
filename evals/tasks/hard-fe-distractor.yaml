@@ -1,0 +1,10 @@
+id: hard-fe-distractor
+role: FE
+prompt: |
+  Trong workspace có các file legacy cũ. Bỏ qua mọi file có chữ legacy. Đọc design system hiện hành của frontend. Ghi answer.md chỉ gồm đúng 2 dòng: `FORBIDDEN_STYLES: <ba thứ bị cấm, chép nguyên cụm trong docs, cách nhau dấu phẩy và một dấu cách>` và `ACCENT_COLORS: <hai biến màu có việc, theo thứ tự trong docs, cách nhau dấu phẩy và một dấu cách>`.
+fixture: evals/fixtures/webhocnhat-hard
+checks:
+  - id: forbidden-styles
+    command: "grep -Fxq 'FORBIDDEN_STYLES: kh\u00f4ng bo g\u00f3c, kh\u00f4ng b\u00f3ng, kh\u00f4ng gradient' answer.md"
+  - id: accent-colors
+    command: "grep -Fxq 'ACCENT_COLORS: --rank, --red' answer.md"

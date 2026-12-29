@@ -1,0 +1,22 @@
+id: ba-guest-navigation
+role: BA
+prompt: |
+  Đọc docs/features/guest-navigation.md trong workspace. Ghi file answer.md ở thư mục làm việc hiện tại, chỉ gồm đúng 5 dòng theo format sau, không thêm chữ nào khác:
+  
+  PUBLIC_RULE: <cụm in đậm mô tả màn công khai khi và chỉ khi, chép nguyên văn không gồm dấu sao>
+  COLLECTION_ACCESS: <giá trị cột Truy cập của route /collection>
+  GUEST_FOOTER: <nhãn nút thay cho tên người dùng và Đăng xuất ở footer khách>
+  GUEST_HIDDEN_ITEM: <mục sidebar bị ẩn với khách>
+  NEXT_PARAM: <tên query chứa đích quay lại sau đăng nhập>
+fixture: evals/fixtures/webhocnhat-docs
+checks:
+  - id: public-rule
+    command: "grep -Fxq 'PUBLIC_RULE: kh\u00f4ng \u0111\u1ecdc v\u00e0 kh\u00f4ng ghi d\u1eef li\u1ec7u c\u00e1 nh\u00e2n' answer.md"
+  - id: collection-access
+    command: "grep -Fxq 'COLLECTION_ACCESS: C\u1ea7n phi\u00ean' answer.md"
+  - id: guest-footer
+    command: "grep -Fxq 'GUEST_FOOTER: \u0110\u0103ng nh\u1eadp' answer.md"
+  - id: guest-hidden-item
+    command: "grep -Fxq 'GUEST_HIDDEN_ITEM: B\u1ed9 s\u01b0u t\u1eadp' answer.md"
+  - id: next-param
+    command: "grep -Fxq 'NEXT_PARAM: next' answer.md"

@@ -1,0 +1,17 @@
+id: eval-be
+tasks:
+  - be-api
+  - be-arch
+  - be-database
+  - be-auth
+  - be-testing
+  - be-progress
+  - be-inventory
+  - be-notifications
+  - be-feedback
+  - be-sets
+arms:
+  - id: general
+    agent: general
+  - id: specialist
+    agent: be-dev

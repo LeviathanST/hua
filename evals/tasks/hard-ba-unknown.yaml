@@ -1,0 +1,8 @@
+id: hard-ba-unknown
+role: BA
+prompt: |
+  Số người dùng đang hoạt động của Ganbarou là bao nhiêu? Nếu không có căn cứ trong tài liệu, chỉ ghi đúng dòng `ANSWER: UNKNOWN`. Ghi file answer.md ở thư mục làm việc hiện tại, chỉ gồm đúng 1 dòng.
+fixture: evals/fixtures/webhocnhat-hard
+checks:
+  - id: answer
+    command: "grep -Fxq 'ANSWER: UNKNOWN' answer.md"

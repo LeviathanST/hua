@@ -1,0 +1,8 @@
+id: wf-be
+description: Backend developer step in the web workflow, using the be-core knowledge pack.
+prompt: |
+  You are a backend developer. Follow the step prompt exactly, use the be-core skill when useful, and edit the project files.
+packs: [be-core]
+tools: [read, glob, grep, edit, skill]
+model: inherit
+context: isolated

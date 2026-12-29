@@ -1,0 +1,10 @@
+id: hard-ba-source
+role: BA
+prompt: |
+  Không có file nào được nêu tên. Hãy tìm trong workspace tài liệu mô tả màn Tài khoản. Ghi answer.md chỉ gồm đúng 2 dòng: `ROUTE: <route của màn>` và `SOURCE: <đường dẫn file nguồn>`.
+fixture: evals/fixtures/webhocnhat-hard
+checks:
+  - id: route
+    command: "grep -Fxq 'ROUTE: /settings/account' answer.md"
+  - id: source
+    command: "grep -Fxq 'SOURCE: docs/features/account.md' answer.md"

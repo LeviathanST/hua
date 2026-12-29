@@ -1,0 +1,22 @@
+id: be-api
+role: BE
+prompt: |
+  Đọc backend/docs/api-conventions.md trong workspace. Ghi file answer.md ở thư mục làm việc hiện tại, chỉ gồm đúng 5 dòng theo format sau, không thêm chữ nào khác:
+
+  PROBLEM_CONTENT_TYPE: <content-type của lỗi ProblemDetail>
+  VALIDATION_ERROR_FIELDS: <hai tên field trong mảng errors, cách nhau dấu phẩy và một dấu cách, theo thứ tự trong docs>
+  EMAIL_CONFLICT_STATUS: <status code khi email đã đăng ký>
+  RATE_LIMIT_HEADER: <tên header kèm khi 429>
+  DEFAULT_API_AUTH: <yes nếu mặc định mọi đường dẫn /api/** yêu cầu xác thực, no nếu không>
+fixture: evals/fixtures/webhocnhat-docs
+checks:
+  - id: problem-content-type
+    command: "grep -Fq 'PROBLEM_CONTENT_TYPE: application/problem+json' answer.md"
+  - id: validation-error-fields
+    command: "grep -Fq 'VALIDATION_ERROR_FIELDS: field, message' answer.md"
+  - id: email-conflict-status
+    command: "grep -Eq '^EMAIL_CONFLICT_STATUS: 409$' answer.md"
+  - id: rate-limit-header
+    command: "grep -Eq '^RATE_LIMIT_HEADER: Retry-After$' answer.md"
+  - id: default-api-auth
+    command: "grep -Eq '^DEFAULT_API_AUTH: yes$' answer.md"

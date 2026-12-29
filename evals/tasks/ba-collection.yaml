@@ -1,0 +1,19 @@
+id: ba-collection
+role: BA
+prompt: |
+  Đọc docs/features/collection.md trong workspace. Ghi file answer.md ở thư mục làm việc hiện tại, chỉ gồm đúng 4 dòng theo format sau, không thêm chữ nào khác:
+  
+  MIGRATION: <tên file migration của feature Bộ sưu tập>
+  MILESTONE_COUNT: <số mốc trong danh mục seed>
+  DATE_TIMEZONE: <timezone dùng để hiển thị ngày đạt mốc>
+  LEVEL_FORMULA: <công thức cấp độ từ EXP, chép nguyên biểu thức trong docs>
+fixture: evals/fixtures/webhocnhat-docs
+checks:
+  - id: migration
+    command: "grep -Fxq 'MIGRATION: V3__activity.sql' answer.md"
+  - id: milestone-count
+    command: "grep -Fxq 'MILESTONE_COUNT: 21' answer.md"
+  - id: date-timezone
+    command: "grep -Fxq 'DATE_TIMEZONE: Asia/Ho_Chi_Minh' answer.md"
+  - id: level-formula
+    command: "grep -Eq 'Math\\.floor\\(exp / 100\\)|m\u1ed7i .?100.? EXP' answer.md"

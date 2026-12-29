@@ -1,0 +1,22 @@
+id: be-sets
+role: BE
+prompt: |
+  Đọc backend/docs/study-sets.md trong workspace. Ghi file answer.md ở thư mục làm việc hiện tại, chỉ gồm đúng 5 dòng theo format sau, không thêm chữ nào khác:
+  
+  TITLE_MAX: <độ dài tối đa của title sau trim>
+  DESCRIPTION_MAX: <độ dài tối đa của description>
+  SHARE_TOKEN_LENGTH: <độ dài cột share_token>
+  IMPORT_STATUS: <status code của POST /api/admin/study-sets/import khi thành công>
+  NON_MEMBER_STATUS: <status code khi người không phải người tạo và không phải người tham gia thao tác trên Chủ đề thường>
+fixture: evals/fixtures/webhocnhat-docs
+checks:
+  - id: title-max
+    command: "grep -Fxq 'TITLE_MAX: 80' answer.md"
+  - id: description-max
+    command: "grep -Fxq 'DESCRIPTION_MAX: 500' answer.md"
+  - id: share-token-length
+    command: "grep -Fxq 'SHARE_TOKEN_LENGTH: 32' answer.md"
+  - id: import-status
+    command: "grep -Fxq 'IMPORT_STATUS: 201' answer.md"
+  - id: non-member-status
+    command: "grep -Fxq 'NON_MEMBER_STATUS: 404' answer.md"

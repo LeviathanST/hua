@@ -1,0 +1,22 @@
+id: be-testing
+role: BE
+prompt: |
+  Đọc backend/docs/testing.md trong workspace. Ghi file answer.md ở thư mục làm việc hiện tại, chỉ gồm đúng 5 dòng theo format sau, không thêm chữ nào khác:
+  
+  DB_IMAGE: <image Postgres dùng trong test>
+  TEST_COMMAND: <lệnh chạy test>
+  VERIFY_COMMAND: <lệnh chạy verify trước khi commit>
+  HTTP_TEST: <thành phần chạy API thật trong integration test>
+  UNIT_EXAMPLE: <tên một lớp unit test luật thuần trong docs>
+fixture: evals/fixtures/webhocnhat-docs
+checks:
+  - id: db-image
+    command: "grep -Fxq 'DB_IMAGE: postgres:17-alpine' answer.md"
+  - id: test-command
+    command: "grep -Fxq 'TEST_COMMAND: ./mvnw test' answer.md"
+  - id: verify-command
+    command: "grep -Fxq 'VERIFY_COMMAND: ./mvnw verify' answer.md"
+  - id: http-test
+    command: "grep -Fxq 'HTTP_TEST: MockMvc' answer.md"
+  - id: unit-example
+    command: "grep -Fxq 'UNIT_EXAMPLE: ScoreRulesTest' answer.md"

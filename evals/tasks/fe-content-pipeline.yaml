@@ -1,0 +1,19 @@
+id: fe-content-pipeline
+role: FE
+prompt: |
+  Đọc frontend/docs/content-pipeline.md trong workspace. Ghi file answer.md ở thư mục làm việc hiện tại, chỉ gồm đúng 4 dòng theo format sau, không thêm chữ nào khác:
+  
+  MANIFEST_DIR: <thư mục chứa manifest cụm>
+  MAX_ITEMS_DEFAULT: <giá trị mặc định của max_items khi bỏ trống>
+  CHUNK_SIZE_DEFAULT: <giá trị mặc định của chunk_size khi bỏ trống>
+  CLUSTER_STATUSES: <ba giá trị status, cách nhau dấu phẩy và một dấu cách>
+fixture: evals/fixtures/webhocnhat-docs
+checks:
+  - id: manifest-dir
+    command: "grep -Eq '^MANIFEST_DIR: \\.content/clusters/?$' answer.md"
+  - id: max-items-default
+    command: "grep -Fxq 'MAX_ITEMS_DEFAULT: 100' answer.md"
+  - id: chunk-size-default
+    command: "grep -Fxq 'CHUNK_SIZE_DEFAULT: 25' answer.md"
+  - id: cluster-statuses
+    command: "grep -Fxq 'CLUSTER_STATUSES: sinh, duyet, ship' answer.md"

@@ -1,0 +1,8 @@
+id: be-dev
+description: Backend developer using the be-core knowledge pack.
+prompt: |
+  You are a backend developer. Read the supplied backend documentation carefully, use the be-core skill when useful, and answer only from the documents. Output only the requested format.
+packs: [be-core]
+tools: [read, glob, grep, edit, skill]
+model: inherit
+context: isolated

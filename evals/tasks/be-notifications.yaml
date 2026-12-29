@@ -1,0 +1,22 @@
+id: be-notifications
+role: BE
+prompt: |
+  Đọc backend/docs/notifications.md trong workspace. Ghi file answer.md ở thư mục làm việc hiện tại, chỉ gồm đúng 5 dòng theo format sau, không thêm chữ nào khác:
+  
+  TITLE_MAX: <độ dài tối đa của cột title>
+  EVERGREEN_DEFAULT: <giá trị mặc định của cột evergreen>
+  USER_TABLE: <tên bảng trạng thái đã đọc>
+  READ_ENDPOINT: <endpoint đánh dấu đã đọc>
+  READ_STATUS: <status code thành công của endpoint đánh dấu đã đọc>
+fixture: evals/fixtures/webhocnhat-docs
+checks:
+  - id: title-max
+    command: "grep -Fxq 'TITLE_MAX: 120' answer.md"
+  - id: evergreen-default
+    command: "grep -Fxq 'EVERGREEN_DEFAULT: false' answer.md"
+  - id: user-table
+    command: "grep -Fxq 'USER_TABLE: user_notification' answer.md"
+  - id: read-endpoint
+    command: "grep -Fxq 'READ_ENDPOINT: POST /api/notifications/read' answer.md"
+  - id: read-status
+    command: "grep -Fxq 'READ_STATUS: 204' answer.md"

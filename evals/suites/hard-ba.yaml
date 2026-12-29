@@ -1,0 +1,7 @@
+id: hard-ba
+tasks: [hard-ba-unknown, hard-ba-synthesis, hard-ba-decision, hard-ba-source, hard-ba-distractor]
+arms:
+  - id: general
+    agent: general
+  - id: specialist
+    agent: ba-analyst

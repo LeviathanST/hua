@@ -1,0 +1,7 @@
+id: pilot-be
+tasks: [be-api]
+arms:
+  - id: general
+    agent: general
+  - id: specialist
+    agent: be-dev

@@ -1,0 +1,22 @@
+id: fe-testing
+role: FE
+prompt: |
+  Đọc frontend/docs/testing.md trong workspace. Ghi file answer.md ở thư mục làm việc hiện tại, chỉ gồm đúng 5 dòng theo format sau, không thêm chữ nào khác:
+  
+  RUNNER: <tên test runner>
+  DOM: <tên môi trường DOM>
+  LIBRARY: <tên thư viện test component>
+  TEST_COMMAND: <lệnh chạy test một lượt>
+  WATCH_COMMAND: <lệnh chạy test watch>
+fixture: evals/fixtures/webhocnhat-docs
+checks:
+  - id: runner
+    command: "grep -Fxq 'RUNNER: Vitest' answer.md"
+  - id: dom
+    command: "grep -Fxq 'DOM: jsdom' answer.md"
+  - id: library
+    command: "grep -Fxq 'LIBRARY: Testing Library' answer.md"
+  - id: test-command
+    command: "grep -Fxq 'TEST_COMMAND: npm test' answer.md"
+  - id: watch-command
+    command: "grep -Fxq 'WATCH_COMMAND: npm run test:watch' answer.md"

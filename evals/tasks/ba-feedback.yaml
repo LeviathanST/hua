@@ -1,0 +1,22 @@
+id: ba-feedback
+role: BA
+prompt: |
+  Đọc docs/features/feedback.md trong workspace. Ghi file answer.md ở thư mục làm việc hiện tại, chỉ gồm đúng 5 dòng theo format sau, không thêm chữ nào khác:
+  
+  FEEDBACK_TYPES: <bốn giá trị type, cách nhau dấu phẩy và một dấu cách, theo thứ tự docs>
+  MIN_CONTENT: <độ dài nội dung tối thiểu>
+  MAX_CONTENT: <độ dài nội dung tối đa>
+  DEFAULT_TYPE_FROM_NAV: <nhãn loại mặc định khi mở từ nav>
+  POST_STATUS: <status code khi POST /api/feedback thành công>
+fixture: evals/fixtures/webhocnhat-docs
+checks:
+  - id: feedback-types
+    command: "grep -Fxq 'FEEDBACK_TYPES: content, bug, suggestion, other' answer.md"
+  - id: min-content
+    command: "grep -Fxq 'MIN_CONTENT: 10' answer.md"
+  - id: max-content
+    command: "grep -Fxq 'MAX_CONTENT: 2000' answer.md"
+  - id: default-type-from-nav
+    command: "grep -Fxq 'DEFAULT_TYPE_FROM_NAV: G\u00f3p \u00fd' answer.md"
+  - id: post-status
+    command: "grep -Fxq 'POST_STATUS: 200' answer.md"

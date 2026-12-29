@@ -1,0 +1,33 @@
+id: notes-app
+fixture: evals/fixtures/web-starter
+steps:
+  - id: ba
+    role: ba
+    prompt: |
+      Research a simple note-taking web app UX pattern on the Internet using websearch and webfetch. Then write these artifact files in the workspace:
+      - artifacts/research.md: findings and at least one http(s) URL source.
+      - artifacts/requirements.md: user stories and acceptance criteria for creating, listing, and deleting notes.
+      - artifacts/screen-flow.md: screens and transitions for the notes app.
+      - artifacts/ui-ux.md: layout, UI requirements, and empty/loading/error states.
+      Do not implement code.
+  - id: be
+    role: be
+    prompt: |
+      Read artifacts/requirements.md and artifacts/screen-flow.md. Implement src/notes.ts (resetNotes, listNotes, createNote, deleteNote) and wire HTTP routes GET /api/notes, POST /api/notes, DELETE /api/notes/:id in src/server.ts. Do not edit tests. Run bun test to verify.
+  - id: fe
+    role: fe
+    prompt: |
+      Read artifacts/requirements.md, artifacts/screen-flow.md, and artifacts/ui-ux.md. Implement public/index.html, public/app.js, and public/styles.css for the notes UI: create-note form, list of notes, delete button, and empty/loading/error states described in ui-ux.md. Do not edit tests.
+checks:
+  - id: research-url
+    command: "test -s artifacts/research.md && grep -Eq 'https?://' artifacts/research.md"
+  - id: requirements
+    command: "test -s artifacts/requirements.md"
+  - id: screen-flow
+    command: "test -s artifacts/screen-flow.md"
+  - id: ui-ux
+    command: "test -s artifacts/ui-ux.md"
+  - id: tests
+    command: "bun run test"
+  - id: ui-files
+    command: "grep -Eqi 'note|ghi chú' public/index.html && grep -Eqi 'api/notes|fetch' public/app.js"

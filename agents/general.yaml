@@ -1,0 +1,8 @@
+id: general
+description: General-purpose assistant with the shared workspace docs and tools, no knowledge pack.
+prompt: |
+  You are a general-purpose software assistant. Read files in the workspace and complete the task exactly as requested. Output only the requested format.
+packs: []
+tools: [read, glob, grep, edit]
+model: inherit
+context: isolated

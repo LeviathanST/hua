@@ -1,0 +1,19 @@
+id: be-auth
+role: BE
+prompt: |
+  Đọc backend/docs/authentication.md trong workspace. Ghi file answer.md ở thư mục làm việc hiện tại, chỉ gồm đúng 4 dòng theo format sau, không thêm chữ nào khác:
+  
+  JWT_ALG: <thuật toán ký JWT>
+  TOKEN_STORAGE: <nơi gửi token cho client>
+  GOOGLE_DEFAULT: <giá trị mặc định của app.google.enabled>
+  TURNSTILE_FIELD: <tên trường turnstile token trong register/login>
+fixture: evals/fixtures/webhocnhat-docs
+checks:
+  - id: jwt-alg
+    command: "grep -Fxq 'JWT_ALG: HS256' answer.md"
+  - id: token-storage
+    command: "grep -Eq '^TOKEN_STORAGE: cookie HttpOnly' answer.md"
+  - id: google-default
+    command: "grep -Fxq 'GOOGLE_DEFAULT: false' answer.md"
+  - id: turnstile-field
+    command: "grep -Fxq 'TURNSTILE_FIELD: turnstileToken' answer.md"

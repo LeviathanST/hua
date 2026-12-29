@@ -1,0 +1,8 @@
+id: hard-ba-synthesis
+role: BA
+prompt: |
+  Đọc docs/features/inventory.md và docs/features/collection.md trong workspace. Ghi answer.md chỉ gồm đúng 1 dòng: `TOTAL_AC: <tổng số acceptance criteria của hai file>`.
+fixture: evals/fixtures/webhocnhat-hard
+checks:
+  - id: total-ac
+    command: "grep -Fxq 'TOTAL_AC: 26' answer.md"

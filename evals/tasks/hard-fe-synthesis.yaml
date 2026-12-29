@@ -1,0 +1,10 @@
+id: hard-fe-synthesis
+role: FE
+prompt: |
+  Đọc frontend/docs/architecture.md và frontend/docs/authentication.md trong workspace. Ghi answer.md chỉ gồm đúng 2 dòng: `LIBRARY_GUARD: <guard của /library>` và `NEXT_PARAM: <tên query chứa đích quay lại>`.
+fixture: evals/fixtures/webhocnhat-hard
+checks:
+  - id: library-guard
+    command: "grep -Fxq 'LIBRARY_GUARD: RequireAuth' answer.md"
+  - id: next-param
+    command: "grep -Fxq 'NEXT_PARAM: next' answer.md"

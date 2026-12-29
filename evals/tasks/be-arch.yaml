@@ -1,0 +1,19 @@
+id: be-arch
+role: BE
+prompt: |
+  Đọc backend/docs/architecture.md trong workspace. Ghi file answer.md ở thư mục làm việc hiện tại, chỉ gồm đúng 4 dòng theo format sau, không thêm chữ nào khác:
+  
+  FRAMEWORK: <tên và phiên bản framework backend>
+  JAVA: <phiên bản Java>
+  DB: <tên và phiên bản database>
+  MIGRATION_TOOL: <công cụ quản lý migration>
+fixture: evals/fixtures/webhocnhat-docs
+checks:
+  - id: framework
+    command: "grep -Fxq 'FRAMEWORK: Spring Boot 4.1' answer.md"
+  - id: java
+    command: "grep -Fxq 'JAVA: 21' answer.md"
+  - id: db
+    command: "grep -Fxq 'DB: Postgres 17' answer.md"
+  - id: migration-tool
+    command: "grep -Fxq 'MIGRATION_TOOL: Flyway' answer.md"

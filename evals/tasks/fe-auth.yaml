@@ -1,0 +1,22 @@
+id: fe-auth
+role: FE
+prompt: |
+  Đọc frontend/docs/authentication.md trong workspace. Ghi file answer.md ở thư mục làm việc hiện tại, chỉ gồm đúng 5 dòng theo format sau, không thêm chữ nào khác:
+  
+  SESSION_QUERY_KEY: <giá trị key của query phiên, chép nguyên văn>
+  SESSION_ENDPOINT: <endpoint kiểm tra phiên>
+  CSRF_COOKIE: <tên cookie chứa CSRF token>
+  CSRF_HEADER: <tên header gửi lại CSRF token>
+  ADMIN_REDIRECT: <nơi chuyển về khi role không phải ADMIN>
+fixture: evals/fixtures/webhocnhat-docs
+checks:
+  - id: session-query-key
+    command: "grep -Fxq 'SESSION_QUERY_KEY: ['\"'\"'session'\"'\"']' answer.md"
+  - id: session-endpoint
+    command: "grep -Eq '^SESSION_ENDPOINT: (GET )?/api/auth/me$' answer.md"
+  - id: csrf-cookie
+    command: "grep -Fxq 'CSRF_COOKIE: XSRF-TOKEN' answer.md"
+  - id: csrf-header
+    command: "grep -Fxq 'CSRF_HEADER: X-XSRF-TOKEN' answer.md"
+  - id: admin-redirect
+    command: "grep -Fxq 'ADMIN_REDIRECT: /' answer.md"

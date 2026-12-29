@@ -1,0 +1,7 @@
+id: pilot-fe
+tasks: [fe-design]
+arms:
+  - id: general
+    agent: general
+  - id: specialist
+    agent: fe-dev

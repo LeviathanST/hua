@@ -1,0 +1,22 @@
+id: fe-design-extra
+role: FE
+prompt: |
+  Đọc frontend/docs/design-system.md trong workspace. Ghi file answer.md ở thư mục làm việc hiện tại, chỉ gồm đúng 5 dòng theo format sau, không thêm chữ nào khác:
+  
+  TOKEN_EXAMPLES: <ba token ví dụ trong docs, cách nhau dấu phẩy và một dấu cách>
+  IMPECCABLE_CWD: <thư mục làm việc khi chạy lệnh impeccable>
+  TRACKED_ARTIFACTS: <ba artifact được track, cách nhau dấu phẩy và một dấu cách>
+  UPDATE_COMMAND: <lệnh cập nhật impeccable>
+  DETECT_COMMAND: <lệnh detect impeccable theo docs>
+fixture: evals/fixtures/webhocnhat-docs
+checks:
+  - id: token-examples
+    command: "grep -Fxq 'TOKEN_EXAMPLES: text-fg-60, border-rule, font-serif' answer.md"
+  - id: impeccable-cwd
+    command: "grep -Fxq 'IMPECCABLE_CWD: frontend/' answer.md"
+  - id: tracked-artifacts
+    command: "grep -Fxq 'TRACKED_ARTIFACTS: PRODUCT.md, DESIGN.md, .impeccable/' answer.md"
+  - id: update-command
+    command: "grep -Fxq 'UPDATE_COMMAND: npx impeccable update' answer.md"
+  - id: detect-command
+    command: "grep -Fxq 'DETECT_COMMAND: npx impeccable detect <path>' answer.md"

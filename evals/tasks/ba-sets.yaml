@@ -1,0 +1,22 @@
+id: ba-sets
+role: BA
+prompt: |
+  Đọc docs/features/sets.md trong workspace. Ghi file answer.md ở thư mục làm việc hiện tại, chỉ gồm đúng 5 dòng theo format sau, không thêm chữ nào khác:
+  
+  MIGRATIONS: <ba file migration của feature, cách nhau dấu phẩy và một dấu cách, theo thứ tự docs>
+  SHARE_TOKEN_LENGTH: <độ dài token chia sẻ>
+  SHARE_LINK_PREFIX: <tiền tố đường dẫn link chia sẻ>
+  OFFICIAL_UPDATE_ENDPOINT: <endpoint dùng để cập nhật Chủ đề chính thức>
+  NON_MEMBER_STATUS: <status code khi người không phải người tạo và không phải người tham gia thao tác trên Chủ đề thường>
+fixture: evals/fixtures/webhocnhat-docs
+checks:
+  - id: migrations
+    command: "grep -Fxq 'MIGRATIONS: V23__study_set.sql, V24__study_set_official.sql, V25__study_set_import.sql' answer.md"
+  - id: share-token-length
+    command: "grep -Fxq 'SHARE_TOKEN_LENGTH: 32' answer.md"
+  - id: share-link-prefix
+    command: "grep -Fxq 'SHARE_LINK_PREFIX: /library/sets/shared/' answer.md"
+  - id: official-update-endpoint
+    command: "grep -Fxq 'OFFICIAL_UPDATE_ENDPOINT: POST /api/admin/study-sets/import' answer.md"
+  - id: non-member-status
+    command: "grep -Fxq 'NON_MEMBER_STATUS: 404' answer.md"

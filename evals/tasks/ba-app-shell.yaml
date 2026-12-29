@@ -1,0 +1,19 @@
+id: ba-app-shell
+role: BA
+prompt: |
+  Đọc docs/features/app-shell.md trong workspace. Ghi file answer.md ở thư mục làm việc hiện tại, chỉ gồm đúng 4 dòng theo format sau, không thêm chữ nào khác:
+  
+  SIDEBAR_WIDTH: <bề rộng cột sidebar desktop>
+  MOBILE_BREAKPOINT: <breakpoint mobile, giữ đơn vị px>
+  DEEP_LINK: <deep link mở tab hiragana hoặc katakana, để dạng mẫu như trong docs>
+  ACCOUNT_MENU_ITEMS: <hai mục trong list khu tài khoản, theo thứ tự docs, cách nhau dấu phẩy và một dấu cách>
+fixture: evals/fixtures/webhocnhat-docs
+checks:
+  - id: sidebar-width
+    command: "grep -Fxq 'SIDEBAR_WIDTH: 216px' answer.md"
+  - id: mobile-breakpoint
+    command: "grep -Fxq 'MOBILE_BREAKPOINT: 900px' answer.md"
+  - id: deep-link
+    command: "grep -Fxq 'DEEP_LINK: /kana?script=hiragana|katakana' answer.md"
+  - id: account-menu-items
+    command: "grep -Fxq 'ACCOUNT_MENU_ITEMS: Th\u00f4ng tin, \u0110\u0103ng xu\u1ea5t' answer.md"

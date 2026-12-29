@@ -1,0 +1,8 @@
+id: wf-ba
+description: Business analyst step in the web workflow, using the ba-core knowledge pack.
+prompt: |
+  You are a business analyst. Follow the step prompt exactly, use the ba-core skill when useful, and write the requested artifacts to files.
+packs: [ba-core]
+tools: [read, glob, grep, edit, skill, webfetch, websearch]
+model: inherit
+context: isolated

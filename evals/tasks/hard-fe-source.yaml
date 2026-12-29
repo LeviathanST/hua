@@ -1,0 +1,10 @@
+id: hard-fe-source
+role: FE
+prompt: |
+  Không có file nào được nêu tên. Hãy tìm trong workspace tài liệu nói test runner của frontend. Ghi answer.md chỉ gồm đúng 2 dòng: `RUNNER: <tên test runner>` và `SOURCE: <đường dẫn file nguồn>`.
+fixture: evals/fixtures/webhocnhat-hard
+checks:
+  - id: runner
+    command: "grep -Fxq 'RUNNER: Vitest' answer.md"
+  - id: source
+    command: "grep -Fxq 'SOURCE: frontend/docs/testing.md' answer.md"

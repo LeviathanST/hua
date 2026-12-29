@@ -1,0 +1,19 @@
+id: ba-content-status
+role: BA
+prompt: |
+  Đọc docs/features/content-status.md trong workspace. Ghi file answer.md ở thư mục làm việc hiện tại, chỉ gồm đúng 4 dòng theo format sau, không thêm chữ nào khác:
+  
+  MIGRATION: <tên file migration của feature>
+  REVIEW_LEVELS: <ba giá trị mức rà, cách nhau dấu phẩy và một dấu cách, theo thứ tự docs>
+  DEFAULT_LEVEL: <mức rà mặc định>
+  CHECKER_IMPLIES_VERIFIED: <ghi yes nếu kết quả checker suy ra verified, no nếu không>
+fixture: evals/fixtures/webhocnhat-docs
+checks:
+  - id: migration
+    command: "grep -Fxq 'MIGRATION: V10__content_review.sql' answer.md"
+  - id: review-levels
+    command: "grep -Fxq 'REVIEW_LEVELS: unverified, verified, known-issue' answer.md"
+  - id: default-level
+    command: "grep -Fxq 'DEFAULT_LEVEL: unverified' answer.md"
+  - id: checker-implies-verified
+    command: "grep -Fxq 'CHECKER_IMPLIES_VERIFIED: no' answer.md"

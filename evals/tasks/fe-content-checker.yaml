@@ -1,0 +1,22 @@
+id: fe-content-checker
+role: FE
+prompt: |
+  Đọc frontend/docs/content-checker/README.md trong workspace. Ghi file answer.md ở thư mục làm việc hiện tại, chỉ gồm đúng 5 dòng theo format sau, không thêm chữ nào khác:
+  
+  CALL_SITES: <số nơi gọi bộ kiểm nội dung>
+  HUMAN_CLI: <lệnh CLI cho người sửa nội dung>
+  BACKEND_BRIDGE: <lệnh cổng cho backend>
+  BACKEND_PROTOCOL: <giao thức của cổng backend>
+  SECOND_IMPLEMENTATION_ALLOWED: <ghi yes nếu được phép port sang Java, no nếu không>
+fixture: evals/fixtures/webhocnhat-docs
+checks:
+  - id: call-sites
+    command: "grep -Fxq 'CALL_SITES: 3' answer.md"
+  - id: human-cli
+    command: "grep -Fxq 'HUMAN_CLI: node check.mjs' answer.md"
+  - id: backend-bridge
+    command: "grep -Fxq 'BACKEND_BRIDGE: node check-server.mjs' answer.md"
+  - id: backend-protocol
+    command: "grep -Eq '^BACKEND_PROTOCOL: NDJSON' answer.md"
+  - id: second-implementation-allowed
+    command: "grep -Fxq 'SECOND_IMPLEMENTATION_ALLOWED: no' answer.md"

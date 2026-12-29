@@ -1,0 +1,10 @@
+id: hard-ba-decision
+role: BA
+prompt: |
+  Đọc docs/features/sets.md trong workspace. Ghi answer.md chỉ gồm đúng 2 dòng: `DIRECT_EDIT: <yes hoặc no, Chủ đề chính thức có được sửa trực tiếp qua API Chủ đề không>` và `UPDATE_VIA: <endpoint cập nhật Chủ đề chính thức>`.
+fixture: evals/fixtures/webhocnhat-hard
+checks:
+  - id: direct-edit
+    command: "grep -Eq '^DIRECT_EDIT: no' answer.md"
+  - id: update-via
+    command: "grep -Fxq 'UPDATE_VIA: POST /api/admin/study-sets/import' answer.md"

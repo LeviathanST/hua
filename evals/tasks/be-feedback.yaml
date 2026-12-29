@@ -1,0 +1,22 @@
+id: be-feedback
+role: BE
+prompt: |
+  Đọc backend/docs/feedback.md trong workspace. Ghi file answer.md ở thư mục làm việc hiện tại, chỉ gồm đúng 5 dòng theo format sau, không thêm chữ nào khác:
+  
+  MIN_CONTENT: <độ dài nội dung tối thiểu>
+  MAX_CONTENT: <độ dài nội dung tối đa>
+  TYPES: <bốn giá trị type, cách nhau dấu phẩy và một dấu cách>
+  CONTEXT_TYPES: <hai giá trị context_type, cách nhau dấu phẩy và một dấu cách>
+  POST_STATUS: <status code của POST /api/feedback thành công>
+fixture: evals/fixtures/webhocnhat-docs
+checks:
+  - id: min-content
+    command: "grep -Fxq 'MIN_CONTENT: 10' answer.md"
+  - id: max-content
+    command: "grep -Fxq 'MAX_CONTENT: 2000' answer.md"
+  - id: types
+    command: "grep -Fxq 'TYPES: content, bug, suggestion, other' answer.md"
+  - id: context-types
+    command: "grep -Fxq 'CONTEXT_TYPES: vocab, kanji' answer.md"
+  - id: post-status
+    command: "grep -Fxq 'POST_STATUS: 200' answer.md"

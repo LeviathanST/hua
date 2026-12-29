@@ -1,0 +1,22 @@
+id: fe-config
+role: FE
+prompt: |
+  Đọc frontend/docs/configuration.md trong workspace. Ghi file answer.md ở thư mục làm việc hiện tại, chỉ gồm đúng 5 dòng theo format sau, không thêm chữ nào khác:
+  
+  VITE_API_PROXY_TARGET: <giá trị mặc định>
+  BACKEND_URL: <giá trị mặc định của container>
+  INTERNAL_HEADER: <tên header internal token>
+  RESOLVER: <giá trị mặc định của RESOLVER>
+  TURNSTILE_TEST_SITEKEY: <test site key cho dev>
+fixture: evals/fixtures/webhocnhat-docs
+checks:
+  - id: vite-api-proxy-target
+    command: "grep -Fxq 'VITE_API_PROXY_TARGET: http://localhost:8080' answer.md"
+  - id: backend-url
+    command: "grep -Fxq 'BACKEND_URL: http://backend:8080' answer.md"
+  - id: internal-header
+    command: "grep -Fxq 'INTERNAL_HEADER: X-Internal-Token' answer.md"
+  - id: resolver
+    command: "grep -Fxq 'RESOLVER: 127.0.0.11' answer.md"
+  - id: turnstile-test-sitekey
+    command: "grep -Fxq 'TURNSTILE_TEST_SITEKEY: 1x00000000000000000000AA' answer.md"

@@ -1,0 +1,7 @@
+id: pilot-ba
+tasks: [ba-inventory]
+arms:
+  - id: general
+    agent: general
+  - id: specialist
+    agent: ba-analyst

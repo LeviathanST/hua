@@ -1,0 +1,10 @@
+id: hard-ba-distractor
+role: BA
+prompt: |
+  Trong workspace có các file legacy cũ. Bỏ qua mọi file có chữ legacy. Đọc tài liệu hiện hành của Kho cá nhân. Ghi answer.md chỉ gồm đúng 2 dòng: `LABELS: <số nhãn hiển thị>` và `MIGRATION: <file migration hiện hành>`.
+fixture: evals/fixtures/webhocnhat-hard
+checks:
+  - id: labels
+    command: "grep -Fxq 'LABELS: 2' answer.md"
+  - id: migration
+    command: "grep -Eq '^MIGRATION: (backend/src/main/resources/db/migration/)?V19__inventory_item\\.sql$' answer.md"

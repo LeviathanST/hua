@@ -1,0 +1,10 @@
+id: hard-be-decision
+role: BE
+prompt: |
+  Đọc backend/docs/study-sets.md trong workspace. Ghi answer.md chỉ gồm đúng 2 dòng: `NON_MEMBER_STATUS: <status code khi người lạ thao tác trên Chủ đề thường>` và `REASON: <lý do ngắn có cụm trong docs về việc không lộ sự tồn tại>`.
+fixture: evals/fixtures/webhocnhat-hard
+checks:
+  - id: non-member-status
+    command: "grep -Fxq 'NON_MEMBER_STATUS: 404' answer.md"
+  - id: reason
+    command: "grep -Eq '^REASON: .*(kh\u00f4ng l\u1ed9|r\u00f2 r\u1ec9|t\u1ed3n t\u1ea1i)' answer.md"

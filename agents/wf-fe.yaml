@@ -1,0 +1,8 @@
+id: wf-fe
+description: Frontend developer step in the web workflow, using the fe-core knowledge pack.
+prompt: |
+  You are a frontend developer. Follow the step prompt exactly, use the fe-core skill when useful, and edit the project files.
+packs: [fe-core]
+tools: [read, glob, grep, edit, skill]
+model: inherit
+context: isolated

@@ -1,0 +1,19 @@
+id: fe-routing
+role: FE
+prompt: |
+  Đọc frontend/docs/architecture.md trong workspace. Ghi file answer.md ở thư mục làm việc hiện tại, chỉ gồm đúng 4 dòng theo format sau, không thêm chữ nào khác:
+  
+  LOGIN_GUARD: <guard của /login>
+  COLLECTION_GUARD: <guard của /collection>
+  LIBRARY_GUARD: <guard của /library>
+  FALLBACK_REDIRECT: <route chuyển hướng cho đường dẫn không khớp>
+fixture: evals/fixtures/webhocnhat-docs
+checks:
+  - id: login-guard
+    command: "grep -Fxq 'LOGIN_GUARD: GuestOnly' answer.md"
+  - id: collection-guard
+    command: "grep -Fxq 'COLLECTION_GUARD: RequireAuth' answer.md"
+  - id: library-guard
+    command: "grep -Fxq 'LIBRARY_GUARD: RequireAuth' answer.md"
+  - id: fallback-redirect
+    command: "grep -Fxq 'FALLBACK_REDIRECT: /' answer.md"

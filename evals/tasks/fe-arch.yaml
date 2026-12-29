@@ -1,0 +1,25 @@
+id: fe-arch
+role: FE
+prompt: |
+  Đọc frontend/docs/architecture.md trong workspace. Ghi file answer.md ở thư mục làm việc hiện tại, chỉ gồm đúng 6 dòng theo format sau, không thêm chữ nào khác:
+  
+  REACT: <tên và phiên bản React>
+  BUILD: <tên và phiên bản công cụ build>
+  CSS: <tên và phiên bản Tailwind CSS>
+  ROUTER: <tên và phiên bản router>
+  SERVER_STATE: <tên thư viện quản lý server state>
+  STATE_LIBRARY: <ghi none nếu không dùng state library>
+fixture: evals/fixtures/webhocnhat-docs
+checks:
+  - id: react
+    command: "grep -Fxq 'REACT: React 19' answer.md"
+  - id: build
+    command: "grep -Fxq 'BUILD: Vite 8' answer.md"
+  - id: css
+    command: "grep -Fxq 'CSS: Tailwind CSS 4.3' answer.md"
+  - id: router
+    command: "grep -Fxq 'ROUTER: React Router 8' answer.md"
+  - id: server-state
+    command: "grep -Fxq 'SERVER_STATE: TanStack Query' answer.md"
+  - id: state-library
+    command: "grep -Fxq 'STATE_LIBRARY: none' answer.md"

@@ -1,0 +1,22 @@
+id: be-progress
+role: BE
+prompt: |
+  Đọc backend/docs/progress.md trong workspace. Ghi file answer.md ở thư mục làm việc hiện tại, chỉ gồm đúng 5 dòng theo format sau, không thêm chữ nào khác:
+  
+  TABLE: <tên bảng điểm thông thạo>
+  SCORE_TYPE: <kiểu cột score>
+  MIGRATION: <tên file migration tạo bảng>
+  ITEM_TYPES: <hai giá trị item_type, cách nhau dấu phẩy và một dấu cách>
+  UNIQUE_COLUMNS: <ba cột của ràng buộc duy nhất, cách nhau dấu phẩy và một dấu cách>
+fixture: evals/fixtures/webhocnhat-docs
+checks:
+  - id: table
+    command: "grep -Fxq 'TABLE: item_progress' answer.md"
+  - id: score-type
+    command: "grep -Fxq 'SCORE_TYPE: numeric(4,1)' answer.md"
+  - id: migration
+    command: "grep -Fxq 'MIGRATION: V2__item_progress.sql' answer.md"
+  - id: item-types
+    command: "grep -Fxq 'ITEM_TYPES: kana, vocab' answer.md"
+  - id: unique-columns
+    command: "grep -Fxq 'UNIQUE_COLUMNS: user_id, item_type, item_id' answer.md"

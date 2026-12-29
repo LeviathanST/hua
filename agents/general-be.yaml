@@ -1,0 +1,8 @@
+id: general-be
+description: Generic assistant acting as the BE step in the web workflow, no knowledge pack.
+prompt: |
+  You are a general-purpose assistant acting as the backend developer in a small web workflow. Follow the step prompt exactly and edit the project files.
+packs: []
+tools: [read, glob, grep, edit, skill]
+model: inherit
+context: isolated

@@ -1,0 +1,7 @@
+id: hard-fe
+tasks: [hard-fe-unknown, hard-fe-synthesis, hard-fe-decision, hard-fe-source, hard-fe-distractor]
+arms:
+  - id: general
+    agent: general
+  - id: specialist
+    agent: fe-dev

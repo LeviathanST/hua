@@ -1,0 +1,17 @@
+id: eval-fe
+tasks:
+  - fe-design
+  - fe-arch
+  - fe-auth
+  - fe-config
+  - fe-testing
+  - fe-design-extra
+  - fe-routing
+  - fe-content-checker
+  - fe-content-pipeline
+  - fe-auth-extra
+arms:
+  - id: general
+    agent: general
+  - id: specialist
+    agent: fe-dev

@@ -1,0 +1,19 @@
+id: ba-mastery
+role: BA
+prompt: |
+  Đọc docs/features/mastery.md trong workspace. Ghi file answer.md ở thư mục làm việc hiện tại, chỉ gồm đúng 4 dòng theo format sau, không thêm chữ nào khác:
+  
+  GAIN_CORRECT: <điểm cộng khi trả lời đúng theo mặc định, giữ dấu cộng và một chữ số thập phân>
+  LOSS_WRONG: <điểm trừ khi trả lời sai theo mặc định, giữ dấu trừ và một chữ số thập phân>
+  DECAY_PER_DAY: <số điểm giảm mỗi ngày kể từ lần luyện cuối>
+  ATTEMPT3_DIVISOR: <mẫu số của gain ở lần đúng thứ ba trong Xếp chữ, dạng số nguyên>
+fixture: evals/fixtures/webhocnhat-docs
+checks:
+  - id: gain-correct
+    command: "grep -Fxq 'GAIN_CORRECT: +2.0' answer.md"
+  - id: loss-wrong
+    command: "grep -Eq '^LOSS_WRONG: (-|\u2212)1\\.0$' answer.md"
+  - id: decay-per-day
+    command: "grep -Fxq 'DECAY_PER_DAY: 0.5' answer.md"
+  - id: attempt3-divisor
+    command: "grep -Fxq 'ATTEMPT3_DIVISOR: 4' answer.md"

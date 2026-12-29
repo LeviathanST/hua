@@ -1,0 +1,19 @@
+id: ba-inventory
+role: BA
+prompt: |
+  Đọc docs/features/inventory.md trong workspace. Ghi file answer.md ở thư mục làm việc hiện tại, chỉ gồm đúng 4 dòng theo format sau, không thêm chữ nào khác:
+
+  MIGRATION: <tên file migration của feature>
+  STATES: <số trạng thái lưu>, <số nhãn hiển thị>
+  HIDDEN_404: <yes hoặc no, bắt một mục đang ẩn có trả 404 không>
+  REST_409: <yes hoặc no, trong thời gian nghỉ POST lượt mới có trả 409 không>
+fixture: evals/fixtures/webhocnhat-docs
+checks:
+  - id: migration
+    command: "grep -Eq '^MIGRATION: V19__inventory_item\\.sql$' answer.md"
+  - id: states
+    command: "grep -Eq '^STATES: 3, 2$' answer.md"
+  - id: hidden-404
+    command: "grep -Eq '^HIDDEN_404: yes$' answer.md"
+  - id: rest-409
+    command: "grep -Eq '^REST_409: yes$' answer.md"

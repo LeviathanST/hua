@@ -1,0 +1,22 @@
+id: ba-account
+role: BA
+prompt: |
+  Đọc docs/features/account.md trong workspace. Ghi file answer.md ở thư mục làm việc hiện tại, chỉ gồm đúng 5 dòng theo format sau, không thêm chữ nào khác:
+  
+  ROUTE: <route của màn Tài khoản>
+  IDENTITY_ENDPOINT: <endpoint đọc danh tính>
+  GOOGLE_STATUS_ENDPOINT: <endpoint đọc trạng thái liên kết Google>
+  TOAST_POSITION: <vị trí toast kết quả liên kết>
+  UNLINK_AVAILABLE: <ghi yes nếu có thao tác hủy liên kết, no nếu không>
+fixture: evals/fixtures/webhocnhat-docs
+checks:
+  - id: route
+    command: "grep -Fxq 'ROUTE: /settings/account' answer.md"
+  - id: identity-endpoint
+    command: "grep -Fxq 'IDENTITY_ENDPOINT: GET /api/auth/me' answer.md"
+  - id: google-status-endpoint
+    command: "grep -Fxq 'GOOGLE_STATUS_ENDPOINT: GET /api/auth/identities' answer.md"
+  - id: toast-position
+    command: "grep -Fxq 'TOAST_POSITION: g\u00f3c ph\u1ea3i tr\u00ean' answer.md"
+  - id: unlink-available
+    command: "grep -Fxq 'UNLINK_AVAILABLE: no' answer.md"

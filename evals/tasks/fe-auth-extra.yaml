@@ -1,0 +1,22 @@
+id: fe-auth-extra
+role: FE
+prompt: |
+  Đọc frontend/docs/authentication.md trong workspace. Ghi file answer.md ở thư mục làm việc hiện tại, chỉ gồm đúng 5 dòng theo format sau, không thêm chữ nào khác:
+  
+  TURNSTILE_FIELD: <tên trường token turnstile trong request>
+  TURNSTILE_REFRESH: <cụm tiếng Việt trong docs nói thời điểm phải làm mới widget turnstile>
+  GOOGLE_REDIRECT: <kiểu điều hướng sang Google>
+  GOOGLE_QUERY_PARAM: <tên query param khi callback Google trả về>
+  TOKEN_STORAGE: <nơi token được set, theo docs>
+fixture: evals/fixtures/webhocnhat-docs
+checks:
+  - id: turnstile-field
+    command: "grep -Fxq 'TURNSTILE_FIELD: turnstileToken' answer.md"
+  - id: turnstile-refresh
+    command: "grep -Eq '^TURNSTILE_REFRESH: sau m\u1ed7i l\u1ea7n submit' answer.md"
+  - id: google-redirect
+    command: "grep -Fxq 'GOOGLE_REDIRECT: top-level' answer.md"
+  - id: google-query-param
+    command: "grep -Fxq 'GOOGLE_QUERY_PARAM: google' answer.md"
+  - id: token-storage
+    command: "grep -Fxq 'TOKEN_STORAGE: cookie HttpOnly' answer.md"
