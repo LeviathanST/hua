@@ -85,17 +85,17 @@ describe("compile agent", () => {
     const base = setup();
     writeAgent(base, "good");
 
-    const validateOk = Bun.spawnSync(["bun", CLI, "agent", "validate", "good"], { cwd: base });
+    const validateOk = Bun.spawnSync(["bun", CLI, "agent", "validate", "good"], { cwd: base, env: { ...process.env } });
     expect(validateOk.exitCode).toBe(0);
     expect(JSON.parse(validateOk.stdout.toString()).ok).toBe(true);
 
-    const compileOk = Bun.spawnSync(["bun", CLI, "agent", "compile", "good", "--harness", "dsh"], { cwd: base });
+    const compileOk = Bun.spawnSync(["bun", CLI, "agent", "compile", "good", "--harness", "dsh"], { cwd: base, env: { ...process.env } });
     expect(compileOk.exitCode).toBe(0);
     const compiled = JSON.parse(compileOk.stdout.toString());
     expect(compiled.ok).toBe(true);
     expect(compiled.outputs).toEqual(["out/dsh/good/cordis.patch.yml"]);
 
-    const validateBad = Bun.spawnSync(["bun", CLI, "agent", "validate", "missing"], { cwd: base });
+    const validateBad = Bun.spawnSync(["bun", CLI, "agent", "validate", "missing"], { cwd: base, env: { ...process.env } });
     expect(validateBad.exitCode).toBe(1);
     expect(JSON.parse(validateBad.stdout.toString()).ok).toBe(false);
   });
