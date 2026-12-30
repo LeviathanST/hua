@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Manifest } from "../manifest-compiler.ts";
@@ -259,7 +260,7 @@ export function validateDshAgent(spec: AgentSpec): { ok: boolean; errors: Valida
     };
   }
 
-  const temp = mkdtempSync(join("/tmp/opencode", "hua-dsh-check-"));
+  const temp = mkdtempSync(join(tmpdir(), "hua-dsh-check-"));
   try {
     const patchFile = join(temp, "cordis.patch.yml");
     writeFileSync(patchFile, rendered.files[0].content);

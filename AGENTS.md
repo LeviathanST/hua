@@ -11,11 +11,11 @@
 - `docs/`: research, design, architecture, roadmap, story, decisions. Index: `docs/index.md`.
 - `docs/integrations/`: harness requirements and per-harness assessments. Index: `docs/integrations/index.md`.
 - `specs/`: feature specs for milestones. Index: `specs/index.md`.
-- `README.md`: short overview.
 
 ## Commands
 
 - Test: `bun test`
+- Single test: `bun test tests/pack-store.test.ts`
 - CLI: `bun run src/cli.ts pack <list|validate> [id]`, `agent <validate|compile>`, `eval run <suite-id>`
 
 ## Traps

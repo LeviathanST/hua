@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
+import { tmpdir } from "node:os";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { validateAgent, loadManifest, type Manifest } from "../src/manifest-compiler.ts";
@@ -7,7 +8,7 @@ import { validatePack } from "../src/pack-store.ts";
 const roots: string[] = [];
 
 function setup(): string {
-  const dir = mkdtempSync(join("/tmp/opencode", "hua-agent-"));
+  const dir = mkdtempSync(join(tmpdir(), "hua-agent-"));
   roots.push(dir);
   mkdirSync(join(dir, "packs"), { recursive: true });
   mkdirSync(join(dir, "agents"), { recursive: true });

@@ -1,14 +1,24 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { compileAgent } from "../src/manifest-compiler.ts";
 
 const CLI = join(import.meta.dir, "..", "src", "cli.ts");
 const roots: string[] = [];
 
+const FAKE_DSH = `#!/bin/bash
+if [ "$1" = "--version" ]; then echo "0.4.0-rc.1"; exit 0; fi
+exit 0
+`;
+
 function setup(): string {
-  const dir = mkdtempSync(join("/tmp/opencode", "hua-compile-"));
+  const dir = mkdtempSync(join(tmpdir(), "hua-compile-"));
   roots.push(dir);
+  const fake = join(dir, "fake-dsh");
+  writeFileSync(fake, FAKE_DSH);
+  chmodSync(fake, 0o755);
+  process.env.HUA_DSH_BIN = fake;
   mkdirSync(join(dir, "packs", "ba-core"), { recursive: true });
   mkdirSync(join(dir, "agents"), { recursive: true });
   writeFileSync(
@@ -26,6 +36,7 @@ function writeAgent(base: string, id: string, extra = ""): void {
 }
 
 afterEach(() => {
+  delete process.env.HUA_DSH_BIN;
   while (roots.length) rmSync(roots.pop()!, { recursive: true, force: true });
 });
 
@@ -74,17 +85,17 @@ describe("compile agent", () => {
     const base = setup();
     writeAgent(base, "good");
 
-    const validateOk = Bun.spawnSync(["bun", CLI, "agent", "validate", "good"], { cwd: base });
+    const validateOk = Bun.spawnSync(["bun", CLI, "agent", "validate", "good"], { cwd: base, env: { ...process.env } });
     expect(validateOk.exitCode).toBe(0);
     expect(JSON.parse(validateOk.stdout.toString()).ok).toBe(true);
 
-    const compileOk = Bun.spawnSync(["bun", CLI, "agent", "compile", "good", "--harness", "dsh"], { cwd: base });
+    const compileOk = Bun.spawnSync(["bun", CLI, "agent", "compile", "good", "--harness", "dsh"], { cwd: base, env: { ...process.env } });
     expect(compileOk.exitCode).toBe(0);
     const compiled = JSON.parse(compileOk.stdout.toString());
     expect(compiled.ok).toBe(true);
     expect(compiled.outputs).toEqual(["out/dsh/good/cordis.patch.yml"]);
 
-    const validateBad = Bun.spawnSync(["bun", CLI, "agent", "validate", "missing"], { cwd: base });
+    const validateBad = Bun.spawnSync(["bun", CLI, "agent", "validate", "missing"], { cwd: base, env: { ...process.env } });
     expect(validateBad.exitCode).toBe(1);
     expect(JSON.parse(validateBad.stdout.toString()).ok).toBe(false);
   });

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
+import { tmpdir } from "node:os";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { contentHash, listPacks, validatePack } from "../src/pack-store.ts";
@@ -7,7 +8,7 @@ const CLI = join(import.meta.dir, "..", "src", "cli.ts");
 const roots: string[] = [];
 
 function root(): string {
-  const dir = mkdtempSync(join("/tmp/opencode", "hua-pack-"));
+  const dir = mkdtempSync(join(tmpdir(), "hua-pack-"));
   roots.push(dir);
   mkdirSync(join(dir, "packs"), { recursive: true });
   return dir;
