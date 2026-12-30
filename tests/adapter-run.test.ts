@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
+import { tmpdir } from "node:os";
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { renderDshAgent, runDshTask, validateDshAgent, type AgentSpec } from "../src/adapters/dsh.ts";
@@ -44,7 +45,7 @@ exit 0
 `;
 
 function setup(): { root: string; fake: string; log: string } {
-  const root = mkdtempSync(join("/tmp/opencode", "hua-adapter-"));
+  const root = mkdtempSync(join(tmpdir(), "hua-adapter-"));
   roots.push(root);
   const fake = join(root, "fake-dsh");
   writeFileSync(fake, FAKE);

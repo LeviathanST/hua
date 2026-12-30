@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
+import { tmpdir } from "node:os";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { runSuite } from "../src/eval-runner.ts";
@@ -29,7 +30,7 @@ exit 0
 `;
 
 function setup(): { root: string; fake: string; log: string } {
-  const root = mkdtempSync(join("/tmp/opencode", "hua-eval-"));
+  const root = mkdtempSync(join(tmpdir(), "hua-eval-"));
   roots.push(root);
   const fake = join(root, "fake-dsh");
   writeFileSync(fake, FAKE_DSH);
