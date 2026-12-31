@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { DSH_VERSION, effectiveModel, runDshTask, type AgentSpec, type RunResult } from "./adapters/dsh.ts";
-import { loadManifest, validateAgent, type Manifest } from "./manifest-compiler.ts";
+import { buildAgentSpec, loadManifest, validateAgent, type Manifest } from "./manifest-compiler.ts";
 import { contentHash, type ValidationError } from "./pack-store.ts";
 
 export interface Task {
@@ -275,10 +275,7 @@ export function runSuite(root: string, suiteId: string): RunSuiteResult {
         id: packId,
         content_hash: contentHash(join(root, "packs", packId)),
       }));
-      const spec: AgentSpec = {
-        manifest,
-        packs: manifest.packs.map((packId) => ({ id: packId, path: join(root, "packs", packId) })),
-      };
+      const spec: AgentSpec = buildAgentSpec(root, manifest);
 
       for (let repeat = 0; repeat < suite.repeats; repeat++) {
         const runId = newRunId();
@@ -578,10 +575,7 @@ export function runWorkflowSuite(root: string, suiteId: string): RunSuiteResult 
           id: packId,
           content_hash: contentHash(join(root, "packs", packId)),
         }));
-        const spec: AgentSpec = {
-          manifest,
-          packs: manifest.packs.map((packId) => ({ id: packId, path: join(root, "packs", packId) })),
-        };
+        const spec: AgentSpec = buildAgentSpec(root, manifest);
         const runId = newRunId();
         const started = Date.now();
         let res: RunResult;

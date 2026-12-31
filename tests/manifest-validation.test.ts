@@ -10,6 +10,8 @@ const roots: string[] = [];
 function setup(): string {
   const dir = mkdtempSync(join(tmpdir(), "hua-agent-"));
   roots.push(dir);
+  process.env.HUA_DATA_HOME = join(dir, "data-home");
+  mkdirSync(process.env.HUA_DATA_HOME, { recursive: true });
   mkdirSync(join(dir, "packs"), { recursive: true });
   mkdirSync(join(dir, "agents"), { recursive: true });
   writePackage(dir, "ba-core");
@@ -41,6 +43,7 @@ function manifest(overrides: Partial<Manifest> = {}): string {
 }
 
 afterEach(() => {
+  delete process.env.HUA_DATA_HOME;
   while (roots.length) rmSync(roots.pop()!, { recursive: true, force: true });
 });
 
@@ -129,5 +132,46 @@ describe("manifest validation", () => {
     const loaded = loadManifest(base, "no-model");
     expect(loaded.ok).toBe(true);
     if (loaded.ok) expect(loaded.manifest.model).toBe("inherit");
+  });
+
+  test("AC-14 valid mcps entries default tools to *", () => {
+    const base = setup();
+    const mcps = [
+      { name: "penpot", transport: "stdio", command: "penpot-mcp", args: ["--stdio"], env: { A: "b" } },
+      { name: "remote", transport: "streamable-http", tools: ["read"], url: "https://example.test/mcp", headers: { X: "y" } },
+    ];
+    writeAgent(base, "with-mcps", manifest({ id: "with-mcps", mcps } as Partial<Manifest>));
+    const result = validateAgent(base, "with-mcps");
+    expect(result).toEqual({ ok: true, errors: [] });
+    const loaded = loadManifest(base, "with-mcps");
+    expect(loaded.ok).toBe(true);
+    if (loaded.ok) {
+      expect(loaded.manifest.mcps[0].tools).toBe("*");
+      expect(loaded.manifest.mcps[1].tools).toEqual(["read"]);
+    }
+  });
+
+  test("AC-15 bad mcps entries are rejected on field mcps", () => {
+    const base = setup();
+    const cases: Record<string, unknown[]> = {
+      dup: [
+        { name: "dup", transport: "stdio", command: "a" },
+        { name: "dup", transport: "stdio", command: "b" },
+      ],
+      badname: [{ name: "Bad_Name", transport: "stdio", command: "a" }],
+      badtransport: [{ name: "x", transport: "sse", command: "a" }],
+      nocmd: [{ name: "x", transport: "stdio" }],
+      nourl: [{ name: "x", transport: "streamable-http" }],
+      emptytools: [{ name: "x", transport: "stdio", command: "a", tools: [] }],
+      badtools: [{ name: "x", transport: "stdio", command: "a", tools: "all" }],
+      unknown: [{ name: "x", transport: "stdio", command: "a", bogus: 1 }],
+      cross: [{ name: "x", transport: "stdio", command: "a", url: "https://example.test" }],
+    };
+    for (const [id, mcps] of Object.entries(cases)) {
+      writeAgent(base, id, manifest({ id, mcps } as Partial<Manifest>));
+      const result = validateAgent(base, id);
+      expect(result.ok).toBe(false);
+      expect(result.errors.some((e) => e.field === "mcps")).toBe(true);
+    }
   });
 });

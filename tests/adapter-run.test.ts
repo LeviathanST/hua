@@ -8,7 +8,7 @@ import type { Manifest } from "../src/manifest-compiler.ts";
 const roots: string[] = [];
 
 const FAKE = `#!/bin/bash
-if [ "$1" = "--version" ]; then echo "\${FAKE_DSH_VERSION:-0.4.0-rc.1}"; exit 0; fi
+if [ "$1" = "--version" ]; then echo "\${FAKE_DSH_VERSION:-0.4.0-rc.2}"; exit 0; fi
 case " $* " in
   *" --dump-config "*) exit 0;;
 esac
@@ -53,6 +53,9 @@ function setup(): { root: string; fake: string; log: string } {
   const log = join(root, "fake.log");
   process.env.HUA_DSH_BIN = fake;
   process.env.FAKE_DSH_LOG = log;
+  const dshHome = join(root, "shared-dsh-home");
+  mkdirSync(dshHome, { recursive: true });
+  process.env.HUA_DSH_HOME = dshHome;
   delete process.env.FAKE_DSH_VERSION;
   delete process.env.FAKE_FAIL_MODE;
   return { root, fake, log };
@@ -67,9 +70,17 @@ function spec(overrides: Partial<Manifest> = {}): AgentSpec {
     tools: [],
     model: "inherit",
     context: "isolated",
+    mcps: [],
     ...overrides,
   };
-  return { manifest, packs: [] };
+  return {
+    manifest,
+    packs: [],
+    knowledge: null,
+    generalSkillsDir: join(tmpdir(), "hua-adapter-spec", "skills", "general"),
+    platformRoot: join(tmpdir(), "hua-adapter-spec"),
+    dataRoot: join(tmpdir(), "hua-adapter-spec", "data"),
+  };
 }
 
 function readLog(log: string): string {
@@ -82,6 +93,7 @@ function readLog(log: string): string {
 
 afterEach(() => {
   delete process.env.HUA_DSH_BIN;
+  delete process.env.HUA_DSH_HOME;
   delete process.env.FAKE_DSH_LOG;
   delete process.env.FAKE_DSH_VERSION;
   delete process.env.FAKE_FAIL_MODE;
@@ -126,7 +138,7 @@ describe("dsh adapter run contract", () => {
     }
   });
 
-  test("AC-7 two runs use distinct run ids, DSH_HOME and workspace", () => {
+  test("AC-7/AC-10 two runs use distinct run ids and workspace, shared DSH_HOME", () => {
     const { root } = setup();
     const first = runDshTask(root, spec(), "one");
     const second = runDshTask(root, spec(), "two");
@@ -137,7 +149,8 @@ describe("dsh adapter run contract", () => {
     const cwds = log.split("\n").filter((l) => l.startsWith("CWD:"));
     const homes = log.split("\n").filter((l) => l.startsWith("DSH_HOME:"));
     expect(cwds[0]).not.toBe(cwds[1]);
-    expect(homes[0]).not.toBe(homes[1]);
+    expect(homes[0]).toBe(homes[1]);
+    expect(homes[0]).toBe(`DSH_HOME:${process.env.HUA_DSH_HOME}`);
     expect(first.eventsFile).not.toBe(second.eventsFile);
   });
 
@@ -165,24 +178,17 @@ describe("dsh adapter run contract", () => {
     expect(result.error?.message.length).toBeGreaterThan(0);
   });
 
-  test("AC-10 adapter does not write inside user home", () => {
+  test("AC-10 run does not modify existing profile patch in shared DSH_HOME", () => {
     const { root } = setup();
-    const fakeHome = join(root, "home");
-    const dshDir = join(fakeHome, ".dsh");
-    mkdirSync(join(dshDir, "profiles"), { recursive: true });
-    writeFileSync(join(dshDir, "profiles", "keep.yml"), "original\n");
-    writeFileSync(join(dshDir, ".credentials.yaml"), "secret\n");
-    const previousHome = process.env.HOME;
-    process.env.HOME = fakeHome;
-    try {
-      const result = runDshTask(root, spec(), "do task");
-      expect(result.ok).toBe(true);
-      expect(readFileSync(join(dshDir, "profiles", "keep.yml"), "utf8")).toBe("original\n");
-      expect(readFileSync(join(dshDir, ".credentials.yaml"), "utf8")).toBe("secret\n");
-      expect(readdirSync(join(dshDir, "profiles"))).toEqual(["keep.yml"]);
-    } finally {
-      process.env.HOME = previousHome;
-    }
+    const dshHome = process.env.HUA_DSH_HOME!;
+    mkdirSync(join(dshHome, "profiles", "headless"), { recursive: true });
+    writeFileSync(join(dshHome, "profiles", "headless", "cordis.patch.yml"), "original\n");
+    writeFileSync(join(dshHome, ".credentials.yaml"), "secret\n");
+    const result = runDshTask(root, spec(), "do task");
+    expect(result.ok).toBe(true);
+    expect(readFileSync(join(dshHome, "profiles", "headless", "cordis.patch.yml"), "utf8")).toBe("original\n");
+    expect(readFileSync(join(dshHome, ".credentials.yaml"), "utf8")).toBe("secret\n");
+    expect(readdirSync(join(dshHome, "profiles"))).toEqual(["headless"]);
   });
 
   test("AC-12 compile and runtime error shapes", () => {
