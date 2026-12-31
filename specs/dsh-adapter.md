@@ -133,6 +133,10 @@ Mỗi lần render, adapter phải làm đủ các việc sau; thiếu một vi�
 | `AC-16` | Agent chạy với sandbox `workspace-write`, `additionalWritableRoots` rỗng; `edit`, `write` và `shell` ghi ra ngoài workspace root bị từ chối, kể cả `KNOWLEDGE.md` trong data root nằm ngoài workspace; `DSH_PERMISSION_MODE=danger-full-access` không nới được policy | Fixture `HUA_DATA_HOME` tạm và workspace tạm, thử `edit` lên `agents/x/KNOWLEDGE.md` trong data root; `hua agent compile` rồi đọc patch xem config `sandbox-policy` |
 | `AC-17` | `write`, `edit`, `apply_patch` lên `<workspace>/.agents/skills/**` bị guard plugin từ chối; đọc thư mục đó và ghi file khác trong workspace vẫn được; guard plugin có trong output compile và patch | Fixture workspace có `.agents/skills/foo/SKILL.md`, chạy với DSH, thử edit target và edit file khác trong workspace |
 
+## Giới hạn đã biết
+
+- Manifest trộn `mcps[].tools: "*"` (hoặc bỏ trống) với mảng `tools` bị từ chối ở validate (`specs/manifest-compiler.md` AC-15). DSH `tool-registry-native.allow` chỉ nhận tên tool cụ thể, không có wildcard, và tên tool của server `*` chỉ biết sau khi MCP server trả `tools/list`. Muốn cho trộn thì cần lớp lọc tool động phía DSH sau MCP discovery; chưa làm.
+
 ## Câu hỏi mở
 
 - `headless` có nhận patch overlay không? Đã xác nhận có; adapter dùng DSH_HOME chung và patch overlay.
