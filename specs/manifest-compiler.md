@@ -98,7 +98,7 @@ Trường theo transport:
 | `streamable-http` | `url` | có | string bắt đầu bằng `http://` hoặc `https://` | Endpoint MCP. |
 | `streamable-http` | `headers` | không | mapping string sang string | Header thêm cho request. |
 
-Trường lạ trong entry, hoặc trường của transport khác, bị từ chối. Mọi lỗi của `mcps` dùng `field: "mcps"`; `message` nêu entry index và lý do. Giá trị `env` và `headers` không được kiểm tra, adapter truyền nguyên cho harness. `tools` của manifest không liệt kê tool MCP; server trong `mcps` được coi là đã được cấp cho agent, và `tools` của entry giới hạn tool của server đó.
+Trường lạ trong entry, hoặc trường của transport khác, bị từ chối. Trong một manifest, `tools` của các entry không được trộn `"*"` hoặc bỏ trống với mảng tên tool: hoặc mọi entry liệt kê mảng, hoặc mọi entry dùng `"*"`. Mọi lỗi của `mcps` dùng `field: "mcps"`; `message` nêu entry index và lý do. Giá trị `env` và `headers` không được kiểm tra, adapter truyền nguyên cho harness. `tools` của manifest không liệt kê tool MCP; server trong `mcps` được coi là đã được cấp cho agent, và `tools` của entry giới hạn tool của server đó.
 
 ### Lỗi
 
@@ -154,8 +154,8 @@ CLI được phép pretty-print JSON. Web ở MS-6 gọi đúng hai operation n�
 | `AC-11` | `context` ngoài `isolated` và `session` bị từ chối, `field` là `context`; `model` vắng mặt được chấp nhận và truyền `inherit` | `hua agent validate bad-context`, `hua agent validate no-model` |
 | `AC-12` | CLI trả exit 0 khi ok, exit 1 khi lỗi, và stdout là JSON đúng shape | Chạy lệnh và kiểm exit code cùng parse JSON |
 | `AC-13` | `KNOWLEDGE.md` trong `HUA_DATA_HOME` tại `agents/<id>/KNOWLEDGE.md` làm compiler đưa nội dung KNOWLEDGE vào output trước `prompt`; agent không có KNOWLEDGE compile như cũ; KNOWLEDGE rỗng trắng bị từ chối với `path: "agents/<id>/KNOWLEDGE.md"`; `KNOWLEDGE.draft.md` không vào output; `agents/<id>/KNOWLEDGE.md` trong repo hua không được đọc | Fixture `HUA_DATA_HOME` tạm: `hua agent compile knowledge --harness dsh`, grep nội dung KNOWLEDGE trong output; fixture `empty-knowledge`: `hua agent validate empty-knowledge` |
-| `AC-14` | `mcps` vắng mặt mặc định `[]`; `mcps` có một entry `stdio` hợp lệ và một entry `streamable-http` hợp lệ, kèm `tools` là mảng hoặc `*` hoặc bỏ trống, được `validateAgent` trả `ok: true` | `hua agent validate with-mcps` |
-| `AC-15` | `mcps` sai bị từ chối với `field: "mcps"`: tên trùng hoặc sai kebab hoặc quá 32 ký tự, transport ngoài enum, `stdio` thiếu `command`, `streamable-http` thiếu `url`, `tools` rỗng hoặc sai kiểu hoặc string khác `*`, trường lạ hoặc trường của transport khác; compile không ghi output | `hua agent validate bad-mcps` |
+| `AC-14` | `mcps` vắng mặt mặc định `[]`; `mcps` có một entry `stdio` hợp lệ và một entry `streamable-http` hợp lệ, mọi entry cùng dùng mảng `tools` hoặc cùng dùng `*` hoặc bỏ trống, được `validateAgent` trả `ok: true` | `hua agent validate with-mcps` |
+| `AC-15` | `mcps` sai bị từ chối với `field: "mcps"`: tên trùng hoặc sai kebab hoặc quá 32 ký tự, transport ngoài enum, `stdio` thiếu `command`, `streamable-http` thiếu `url`, `tools` rỗng hoặc sai kiểu hoặc string khác `*`, trộn `*` hoặc bỏ trống với mảng `tools`, trường lạ hoặc trường của transport khác; compile không ghi output | `hua agent validate bad-mcps` |
 
 ## Câu hỏi mở
 

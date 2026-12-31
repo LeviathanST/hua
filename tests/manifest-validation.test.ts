@@ -134,20 +134,32 @@ describe("manifest validation", () => {
     if (loaded.ok) expect(loaded.manifest.model).toBe("inherit");
   });
 
-  test("AC-14 valid mcps entries default tools to *", () => {
+  test("AC-14 valid mcps entries and wildcard default", () => {
     const base = setup();
     const mcps = [
-      { name: "penpot", transport: "stdio", command: "penpot-mcp", args: ["--stdio"], env: { A: "b" } },
+      { name: "penpot", transport: "stdio", command: "penpot-mcp", args: ["--stdio"], env: { A: "b" }, tools: ["design"] },
       { name: "remote", transport: "streamable-http", tools: ["read"], url: "https://example.test/mcp", headers: { X: "y" } },
     ];
     writeAgent(base, "with-mcps", manifest({ id: "with-mcps", mcps } as Partial<Manifest>));
-    const result = validateAgent(base, "with-mcps");
-    expect(result).toEqual({ ok: true, errors: [] });
+    expect(validateAgent(base, "with-mcps")).toEqual({ ok: true, errors: [] });
     const loaded = loadManifest(base, "with-mcps");
     expect(loaded.ok).toBe(true);
     if (loaded.ok) {
-      expect(loaded.manifest.mcps[0].tools).toBe("*");
+      expect(loaded.manifest.mcps[0].tools).toEqual(["design"]);
       expect(loaded.manifest.mcps[1].tools).toEqual(["read"]);
+    }
+
+    const wildcard = [
+      { name: "penpot", transport: "stdio", command: "penpot-mcp" },
+      { name: "remote", transport: "streamable-http", url: "https://example.test/mcp" },
+    ];
+    writeAgent(base, "with-wildcard", manifest({ id: "with-wildcard", mcps: wildcard } as Partial<Manifest>));
+    expect(validateAgent(base, "with-wildcard")).toEqual({ ok: true, errors: [] });
+    const wild = loadManifest(base, "with-wildcard");
+    expect(wild.ok).toBe(true);
+    if (wild.ok) {
+      expect(wild.manifest.mcps[0].tools).toBe("*");
+      expect(wild.manifest.mcps[1].tools).toBe("*");
     }
   });
 
@@ -166,6 +178,10 @@ describe("manifest validation", () => {
       badtools: [{ name: "x", transport: "stdio", command: "a", tools: "all" }],
       unknown: [{ name: "x", transport: "stdio", command: "a", bogus: 1 }],
       cross: [{ name: "x", transport: "stdio", command: "a", url: "https://example.test" }],
+      mixed: [
+        { name: "a", transport: "stdio", command: "a" },
+        { name: "b", transport: "stdio", command: "b", tools: ["ping"] },
+      ],
     };
     for (const [id, mcps] of Object.entries(cases)) {
       writeAgent(base, id, manifest({ id, mcps } as Partial<Manifest>));

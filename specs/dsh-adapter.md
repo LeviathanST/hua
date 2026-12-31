@@ -139,7 +139,6 @@ Mỗi lần render, adapter phải làm đủ các việc sau; thiếu một vi�
 - `tool-fs` và `tool-fs-search` có tách được từng tool không, hay phải dùng permission của DSH?
 - DSH `dsh-mcp-client` không có cấu hình lọc tool theo server trong config-catalog; cần plugin chặn hoặc guard kiểu `tools.restrict`/`tools/pre-execute` để cưỡng chế `mcps[].tools`, chưa xác nhận cơ chế. Nếu không cưỡng chế được, validate phải trả lỗi thay vì chỉ dặn dò.
 - Data root là local data tách khỏi workspace path; nếu người dùng cố tình đặt workspace là thư mục cha của data root thì `workspace-write` vẫn cho ghi data. Coi đó là cấu hình sai, không phải đường mặc định.
-- DSH `tool-registry-native.allow` cần tên tool cụ thể. Manifest trộn entry `mcps` có `tools: "*"` với entry có mảng `tools` thì adapter bỏ cả allow list để không ẩn nhầm tool của entry `*`; entry mảng có thể lộ tool khác trong tool list, guard vẫn chặn gọi. Muốn lọc kín thì phải biết tên tool runtime hoặc cấm trộn trong một manifest.
 - DSH `skill-filesystem` với `includeDefaultRoots: true` quét thêm `<workspace>/.dsh/skills` ngoài `<workspace>/.agents/skills`.
 - DSH sandbox `workspace-write` luôn cho ghi dưới `/tmp` và `tmpdir()` ngoài workspace root; data root đặt trong `/tmp` không được bảo vệ. Data root mặc định ở home thì bị chặn.
 - Có thay hẳn identity mặc định của DSH bằng prompt của manifest không, hay giữ một dòng identity?

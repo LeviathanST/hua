@@ -91,6 +91,8 @@ function validateMcps(data: Record<string, unknown>, rel: string): ValidationErr
   }
   const errors: ValidationError[] = [];
   const names = new Set<string>();
+  let hasWildcardTools = false;
+  let hasExplicitTools = false;
   const push = (index: number, message: string): void => {
     errors.push({ path: rel, field: "mcps", message: `mcps[${index}]: ${message}` });
   };
@@ -128,7 +130,9 @@ function validateMcps(data: Record<string, unknown>, rel: string): ValidationErr
     if (entry.tools !== undefined) {
       if (typeof entry.tools === "string") {
         if (entry.tools !== "*") push(index, "tools string must be *");
+        else hasWildcardTools = true;
       } else if (Array.isArray(entry.tools)) {
+        hasExplicitTools = true;
         if (entry.tools.length === 0) push(index, "tools must not be empty");
         else if (entry.tools.some((tool) => typeof tool !== "string" || tool.trim().length === 0)) {
           push(index, "tools entries must be non-empty strings");
@@ -136,6 +140,8 @@ function validateMcps(data: Record<string, unknown>, rel: string): ValidationErr
       } else {
         push(index, "tools must be * or an array of strings");
       }
+    } else {
+      hasWildcardTools = true;
     }
 
     if (transport === "stdio") {
@@ -162,6 +168,14 @@ function validateMcps(data: Record<string, unknown>, rel: string): ValidationErr
       }
     }
   });
+
+  if (hasWildcardTools && hasExplicitTools) {
+    errors.push({
+      path: rel,
+      field: "mcps",
+      message: "mcps: tools \"*\" cannot be mixed with explicit tools arrays; list tools explicitly for every entry or use \"*\" for all",
+    });
+  }
 
   return errors;
 }

@@ -96,6 +96,16 @@ describe("dsh adapter render", () => {
     expect(text).toContain("search: false");
   });
 
+  test("all wildcard mcps leaves tool registry unfiltered", () => {
+    const { patch: text } = patch(
+      spec({
+        tools: ["read"],
+        mcps: [{ name: "demo", transport: "stdio", tools: "*", command: "echo" }],
+      }),
+    );
+    expect(text).not.toContain("- id: tool-registry-native");
+  });
+
   test("AC-15 explicit mcps tools restrict native registry allow list", () => {
     const { patch: text } = patch(
       spec({
@@ -122,7 +132,7 @@ describe("dsh adapter render", () => {
         tools: ["read", "edit", "skill"],
         mcps: [
           { name: "penpot", transport: "stdio", tools: ["design"], command: "penpot-mcp", args: ["--stdio"], env: { TOKEN: "x" } },
-          { name: "remote", transport: "streamable-http", tools: "*", url: "https://example.test/mcp", headers: { Authorization: "Bearer y" } },
+          { name: "remote", transport: "streamable-http", tools: ["search"], url: "https://example.test/mcp", headers: { Authorization: "Bearer y" } },
         ],
       }),
     );
@@ -134,7 +144,8 @@ describe("dsh adapter render", () => {
     expect(text).toContain("args: [\"--stdio\"]");
     expect(text).toContain("- id: mcp-remote");
     expect(text).toContain("url: \"https://example.test/mcp\"");
-    expect(text).not.toContain("- id: tool-registry-native");
+    expect(text).toContain("- id: tool-registry-native");
+    expect(text).toContain("mcp__remote__search");
     expect(text).toContain(GUARD_PATH_PLACEHOLDER);
     const guard = files.find((file) => file.path === "hua-guard.mjs");
     expect(guard).toBeDefined();
