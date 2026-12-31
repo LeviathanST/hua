@@ -25,7 +25,7 @@ Thang mức:
 | R8 cách ly instruction mặc định | Loader instruction workspace bật mặc định trong base, profile tắt được. Chưa rõ tắt theo preset | packages/context/agent-instructions/README.md | Đạt ở mức profile; chưa test theo preset | T7 pass |
 | R9 điểm mở rộng | Mọi thứ là plugin; hook lifecycle có `agent/pre-step`, `system-prompt/assemble`, `agent/*` | docs/architecture.md, docs/agent-lifecycle.md | Đạt | chưa cần |
 | R10 model linh hoạt | Model adapter là plugin; preset chọn model; nhiều provider | docs/config-catalog.md, README | Đạt | T3 |
-| R11 ghim version và schema | Cài theo version; schema sinh từ source. Bản preview đổi nhanh | README, docs/config-catalog.md | Rủi ro | T1 ghi 0.3.0-rc.4; adapter đã cập nhật pin 0.4.0-rc.1 |
+| R11 ghim version và schema | Cài theo version; schema sinh từ source. Bản preview đổi nhanh | README, docs/config-catalog.md | Rủi ro | T1 ghi 0.3.0-rc.4; adapter đã cập nhật pin 0.4.0-rc.2 |
 | R12 security mặc định | Base bundle có sandbox và approval policy | docs/architecture.md | Đạt, mặc định chưa chỉnh | chưa cần |
 
 ## 2. Hai điểm quyết định
@@ -61,7 +61,7 @@ Kết quả ghi vào mục 5, kèm lệnh và output gốc.
 
 ### T1 pass, 2026-12-23
 
-- `npx -y @deepseek-ai/dsh --version` trả `0.3.0-rc.4`. Sau đó người dùng cài DSH global `0.4.0-rc.1`; adapter đã cập nhật pin lên `0.4.0-rc.1` và `bun test` 50 pass, 0 fail.
+- `npx -y @deepseek-ai/dsh --version` trả `0.3.0-rc.4`. Sau đó người dùng cài DSH global `0.4.0-rc.1`, rồi `0.4.0-rc.2`; adapter đã cập nhật pin lên `0.4.0-rc.2`. Dump thử trên `0.4.0-rc.2` với patch mới pass.
 - `DSH_HOME=/tmp/opencode/dsh-spike npx -y @deepseek-ai/dsh --profile headless --dump-config`, exit 0, 413 dòng, 106 row plugin.
 - Profile headless sinh ra 4 file trong `profiles/headless/`.
 - Dump xác nhận profile headless có sẵn: preset registry, skill registry, skill filesystem, tool skill, permission presets. Khớp mục 1.

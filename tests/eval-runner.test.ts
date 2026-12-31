@@ -8,7 +8,7 @@ const CLI = join(import.meta.dir, "..", "src", "cli.ts");
 const roots: string[] = [];
 
 const FAKE_DSH = `#!/bin/bash
-if [ "$1" = "--version" ]; then echo "0.4.0-rc.1"; exit 0; fi
+if [ "$1" = "--version" ]; then echo "0.4.0-rc.2"; exit 0; fi
 case " $* " in
   *" --dump-config "*) exit 0;;
 esac

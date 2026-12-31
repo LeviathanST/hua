@@ -2,12 +2,14 @@
 serve-purpose: Định nghĩa schema manifest agent, cách validate, và cách compiler sinh cấu hình chạy được qua adapter.
 status: approved
 decided-by: leviathanst
-decided-on: 2026-12-23
+decided-on: 2026-12-31
+updated-on: 2026-12-31
 related-docs:
   - docs/index.md
   - docs/architecture.md
   - docs/integrations/harness-requirements.md
   - specs/pack-store.md
+  - specs/knowledge-drafts.md
 ---
 
 # Feature: Manifest và compiler
@@ -25,6 +27,18 @@ Manifest là nguồn sự thật cho một agent: nó khai báo agent là ai, đ
 
 Mỗi agent một file `agents/<agent-id>.yaml`. Tên file bỏ đuôi `.yaml` là `<agent-id>`. Một file chỉ chứa một manifest.
 
+### Data root
+
+Dữ liệu runtime của platform nằm ở data root, tách khỏi repo hua và khỏi workspace:
+
+- `HUA_DATA_HOME`, mặc định `$XDG_DATA_HOME/hua`, khi `XDG_DATA_HOME` không đặt thì `~/.local/share/hua`.
+- `agents/<agent-id>/KNOWLEDGE.md` là base knowledge agent-scoped của agent.
+- `agents/<agent-id>/KNOWLEDGE.draft.md` là draft đề xuất, xem `specs/knowledge-drafts.md`.
+
+Compiler đọc `KNOWLEDGE.md` từ data root, không đọc `agents/<agent-id>/KNOWLEDGE.md` trong repo hua. Manifest vẫn ở `agents/<agent-id>.yaml` trong repo hua.
+
+`KNOWLEDGE.md` là tùy chọn. Nếu tồn tại, compiler đọc nội dung và adapter đặt nó trước `prompt` trong system prompt. File rỗng trắng hoặc không đọc được bị từ chối với `path: "agents/<agent-id>/KNOWLEDGE.md"`, `field: null`. Compiler bỏ qua `KNOWLEDGE.draft.md`.
+
 ### Trường của manifest
 
 | Trường | Bắt buộc | Kiểu | Mặc định | Ý nghĩa |
@@ -36,6 +50,7 @@ Mỗi agent một file `agents/<agent-id>.yaml`. Tên file bỏ đuôi `.yaml` l
 | `tools` | có | mảng tên tool canonical | | Các tool agent được phép gọi. Adapter ánh xạ tên canonical sang tool hoặc plugin của harness. Mảng rỗng nghĩa là agent không có tool nào. |
 | `model` | không | string | `inherit` | Model agent sẽ dùng. `inherit` nghĩa là dùng model mặc định của nơi gọi hoặc của phiên. Compiler truyền nguyên chuỗi cho adapter; compiler không kiểm tra model có tồn tại hay không. |
 | `context` | không | enum `isolated` hoặc `session` | `isolated` | Cách chạy agent, xem bảng dưới. |
+| `mcps` | không | mảng định nghĩa MCP server | `[]` | Các MCP server agent được mount. Mỗi entry khai báo một server, xem bảng dưới. Adapter mount riêng cho agent. Tool của server có tên `mcp__<name>__<tool>` và không nằm trong `tools`. |
 
 Trường ngoài bảng trên bị từ chối để bắt lỗi gõ sai. `verify` không nằm trong manifest; tiêu chí kiểm thuộc task eval.
 
@@ -62,6 +77,29 @@ Trường ngoài bảng trên bị từ chối để bắt lỗi gõ sai. `verif
 
 Tên ngoài bảng này bị từ chối. Adapter chịu trách nhiệm ánh xạ từng tên canonical sang harness; cách ánh xạ ghi ở spec adapter.
 
+### Định nghĩa `mcps`
+
+`mcps` là mảng; mỗi entry là một MCP server. Trường chung của một entry:
+
+| Trường | Bắt buộc | Kiểu | Ý nghĩa |
+| --- | --- | --- | --- |
+| `name` | có | string kebab-case, 1 tới 32 ký tự | Tên server, duy nhất trong một manifest. Là namespace tool `mcp__<name>__<tool>`. |
+| `transport` | có | enum `stdio` hoặc `streamable-http` | Cách kết nối. |
+| `tools` | không | `"*"` hoặc mảng tên tool thô, mảng không rỗng | `"*"` | Tool server được cấp cho agent. Tên là tên thô server trả về, không gồm tiền tố `mcp__<name>__`. Bỏ trống hoặc `"*"` nghĩa là mọi tool server cung cấp. |
+
+Trường theo transport:
+
+| Transport | Trường | Bắt buộc | Kiểu | Ý nghĩa |
+| --- | --- | --- | --- | --- |
+| `stdio` | `command` | có | string không rỗng | Lệnh khởi chạy server. |
+| `stdio` | `args` | không | mảng string | Tham số truyền trực tiếp, mặc định `[]`. |
+| `stdio` | `env` | không | mapping string sang string | Biến môi trường thêm cho tiến trình server. |
+| `stdio` | `cwd` | không | string | Thư mục làm việc của server. |
+| `streamable-http` | `url` | có | string bắt đầu bằng `http://` hoặc `https://` | Endpoint MCP. |
+| `streamable-http` | `headers` | không | mapping string sang string | Header thêm cho request. |
+
+Trường lạ trong entry, hoặc trường của transport khác, bị từ chối. Trong một manifest, `tools` của các entry không được trộn `"*"` hoặc bỏ trống với mảng tên tool: hoặc mọi entry liệt kê mảng, hoặc mọi entry dùng `"*"`. Mọi lỗi của `mcps` dùng `field: "mcps"`; `message` nêu entry index và lý do. Giá trị `env` và `headers` không được kiểm tra, adapter truyền nguyên cho harness. `tools` của manifest không liệt kê tool MCP; server trong `mcps` được coi là đã được cấp cho agent, và `tools` của entry giới hạn tool của server đó.
+
 ### Lỗi
 
 ```json
@@ -72,9 +110,9 @@ Tên ngoài bảng này bị từ chối. Adapter chịu trách nhiệm ánh x�
 
 ## Luồng chính
 
-`UC-1` Validate: `validateAgent(id)` đọc manifest, kiểm schema, kiểm từng pack trong `packs` bằng `validatePack` của pack-store. Gom mọi lỗi trong một lần gọi. Không ghi file.
+`UC-1` Validate: `validateAgent(id)` đọc manifest, kiểm schema, kiểm `mcps`, kiểm `agents/<agent-id>/KNOWLEDGE.md` trong data root nếu có, kiểm từng pack trong `packs` bằng `validatePack` của pack-store. Gom mọi lỗi trong một lần gọi. Không ghi file.
 
-`UC-2` Compile: `compileAgent(id, harness)` gọi validate trước. Có lỗi thì trả `ok: false`, không ghi output nào. Không lỗi thì gọi adapter của harness, adapter trả danh sách file cần ghi, compiler ghi vào `out/<harness>/<agent-id>/`. Kết quả trả danh sách đường dẫn output.
+`UC-2` Compile: `compileAgent(id, harness)` gọi validate trước. Có lỗi thì trả `ok: false`, không ghi output nào. Không lỗi thì gọi adapter của harness, adapter trả danh sách file cần ghi, compiler ghi vào `out/<harness>/<agent-id>/`. Kết quả trả danh sách đường dẫn output. Compiler đọc `KNOWLEDGE.md` trong data root và truyền nội dung cho adapter trong `AgentSpec`.
 
 `UC-3` Agent rỗng pack: manifest có `packs: []` vẫn hợp lệ và compile được. Adapter không trỏ skill root nào cho agent đó.
 
@@ -115,6 +153,9 @@ CLI được phép pretty-print JSON. Web ở MS-6 gọi đúng hai operation n�
 | `AC-10` | Manifest sai nhiều trường trả đủ mọi lỗi trong một lần gọi, không dừng ở lỗi đầu | `hua agent validate many-errors` trả ít nhất 2 lỗi |
 | `AC-11` | `context` ngoài `isolated` và `session` bị từ chối, `field` là `context`; `model` vắng mặt được chấp nhận và truyền `inherit` | `hua agent validate bad-context`, `hua agent validate no-model` |
 | `AC-12` | CLI trả exit 0 khi ok, exit 1 khi lỗi, và stdout là JSON đúng shape | Chạy lệnh và kiểm exit code cùng parse JSON |
+| `AC-13` | `KNOWLEDGE.md` trong `HUA_DATA_HOME` tại `agents/<id>/KNOWLEDGE.md` làm compiler đưa nội dung KNOWLEDGE vào output trước `prompt`; agent không có KNOWLEDGE compile như cũ; KNOWLEDGE rỗng trắng bị từ chối với `path: "agents/<id>/KNOWLEDGE.md"`; `KNOWLEDGE.draft.md` không vào output; `agents/<id>/KNOWLEDGE.md` trong repo hua không được đọc | Fixture `HUA_DATA_HOME` tạm: `hua agent compile knowledge --harness dsh`, grep nội dung KNOWLEDGE trong output; fixture `empty-knowledge`: `hua agent validate empty-knowledge` |
+| `AC-14` | `mcps` vắng mặt mặc định `[]`; `mcps` có một entry `stdio` hợp lệ và một entry `streamable-http` hợp lệ, mọi entry cùng dùng mảng `tools` hoặc cùng dùng `*` hoặc bỏ trống, được `validateAgent` trả `ok: true` | `hua agent validate with-mcps` |
+| `AC-15` | `mcps` sai bị từ chối với `field: "mcps"`: tên trùng hoặc sai kebab hoặc quá 32 ký tự, transport ngoài enum, `stdio` thiếu `command`, `streamable-http` thiếu `url`, `tools` rỗng hoặc sai kiểu hoặc string khác `*`, trộn `*` hoặc bỏ trống với mảng `tools`, trường lạ hoặc trường của transport khác; compile không ghi output | `hua agent validate bad-mcps` |
 
 ## Câu hỏi mở
 

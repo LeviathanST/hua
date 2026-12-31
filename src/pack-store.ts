@@ -27,7 +27,7 @@ function packDir(root: string, id: string): string {
   return join(root, "packs", id);
 }
 
-function frontmatter(text: string): { ok: true; data: Record<string, unknown> } | { ok: false; message: string } {
+export function frontmatter(text: string): { ok: true; data: Record<string, unknown> } | { ok: false; message: string } {
   const lines = text.split(/\r?\n/);
   if (lines[0]?.trim() !== "---") {
     return { ok: false, message: "SKILL.md must start with YAML frontmatter" };
@@ -48,9 +48,8 @@ function frontmatter(text: string): { ok: true; data: Record<string, unknown> } 
   }
 }
 
-function validateFrontmatter(id: string, data: Record<string, unknown>): ValidationError[] {
+export function validateFrontmatter(id: string, data: Record<string, unknown>, path = `packs/${id}/SKILL.md`): ValidationError[] {
   const errors: ValidationError[] = [];
-  const path = `packs/${id}/SKILL.md`;
 
   if (typeof data.name !== "string" || data.name.length === 0) {
     errors.push({ path, field: "name", message: "name is required" });
